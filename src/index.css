@@ -1,0 +1,499 @@
+/* ============================================================
+   FORTEX FORGE — Global Stylesheet
+   
+   Load order:
+   1. Tailwind base / components / utilities
+   2. CSS custom properties (design tokens)
+   3. Base element resets
+   4. Global utility classes
+   5. Reduced-motion overrides
+   ============================================================ */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── CSS Custom Properties (Design Tokens) ─────────────────────────────────
+   Mirror the Tailwind config for cases where CSS variables are needed directly.
+   ─────────────────────────────────────────────────────────────────────────── */
+@layer base {
+  :root {
+    /* Colors */
+    --color-forge-blue:       #1557FF;
+    --color-forge-blue-hover: #0D3FD4;
+    --color-forge-blue-soft:  #E8EFFE;
+    --color-forge-ink:        #0D1117;
+    --color-forge-secondary:  #3D4657;
+    --color-forge-muted:      #5A6270;
+    --color-forge-subtle:     #747E91;
+    --color-forge-border:     #E1E5EC;
+    --color-forge-canvas:     #FFFFFF;
+    --color-forge-surface:    #F7F8FA;
+    --color-forge-container:  #EEF1F6;
+
+    /* Typography */
+    --font-display: "Instrument Sans", system-ui, ui-sans-serif, sans-serif;
+    --font-body:    "Inter",           system-ui, ui-sans-serif, sans-serif;
+    --font-mono:    ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    /* Motion */
+    --duration-fast:     150ms;
+    --duration-standard: 250ms;
+    --duration-slow:     400ms;
+    --ease-forge:        cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    font-family: var(--font-body);
+    color: var(--color-forge-ink);
+    background-color: var(--color-forge-canvas);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+  }
+
+  /* Accessible global focus ring */
+  :focus-visible {
+    outline: 2px solid var(--color-forge-blue);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  img, video {
+    max-width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  ::selection {
+    background-color: var(--color-forge-blue);
+    color: white;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-forge-border) transparent;
+  }
+}
+
+/* ─── Component Classes ─────────────────────────────────────────────────────
+   Reusable multi-token compositions.
+   ─────────────────────────────────────────────────────────────────────────── */
+@layer components {
+
+  /* Skip-to-content accessibility link */
+  .skip-to-content {
+    @apply absolute -top-full left-4 z-[9999]
+           bg-forge-blue text-white
+           px-6 py-3 rounded-b-md
+           font-semibold text-body-sm
+           no-underline
+           transition-[top] duration-fast ease-in;
+  }
+  .skip-to-content:focus {
+    @apply top-0;
+  }
+
+  /* Containers */
+  .container-standard {
+    @apply max-w-container mx-auto px-6 sm:px-8 lg:px-12;
+  }
+  .container-wide {
+    @apply max-w-wide mx-auto px-6 sm:px-8 lg:px-12;
+  }
+  .container-editorial {
+    @apply max-w-editorial mx-auto px-6 sm:px-8;
+  }
+  .container-form {
+    @apply max-w-form mx-auto px-6 sm:px-8;
+  }
+
+  /* Section vertical rhythm */
+  .section-spacing {
+    @apply py-section-sm md:py-section-md lg:py-section-lg;
+  }
+  .section-spacing-lg {
+    @apply py-section-md md:py-section-lg lg:py-section-xl;
+  }
+
+  /* Eyebrow / section label */
+  .eyebrow {
+    @apply inline-flex items-center gap-2.5
+           text-eyebrow font-bold uppercase tracking-widest
+           text-forge-muted;
+  }
+  .eyebrow::before {
+    content: '';
+    @apply flex-shrink-0 w-[2px] h-[12px] bg-forge-blue;
+  }
+  .eyebrow-blue {
+    @apply text-forge-blue;
+  }
+  .eyebrow-light {
+    @apply text-white/75;
+  }
+
+  /* Hairline dividers */
+  .hairline-t { @apply border-t border-forge-border; }
+  .hairline-b { @apply border-b border-forge-border; }
+  .hairline   { @apply border border-forge-border; }
+
+  /* Buttons — padding controlled via Button size prop; enforce single-line controls */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2
+           rounded-pill whitespace-nowrap shrink-0
+           bg-forge-blue text-white font-semibold
+           shadow-cta
+           transition-all duration-fast ease-forge
+           hover:bg-forge-blue-hover hover:shadow-cta-hover hover:-translate-y-px
+           active:translate-y-0 active:scale-[0.985] active:shadow-cta
+           disabled:opacity-50 disabled:cursor-not-allowed
+           disabled:hover:translate-y-0 disabled:hover:bg-forge-blue;
+  }
+
+  .btn-inverse {
+    @apply inline-flex items-center justify-center gap-2
+           rounded-pill whitespace-nowrap shrink-0
+           bg-forge-ink text-white font-semibold
+           shadow-ambient
+           transition-all duration-fast ease-forge
+           hover:bg-forge-secondary hover:-translate-y-px
+           active:translate-y-0 active:scale-[0.985]
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2
+           rounded-pill whitespace-nowrap shrink-0
+           bg-forge-canvas/90 backdrop-blur-sm text-forge-ink font-semibold
+           border border-forge-border
+           transition-all duration-fast ease-forge
+           hover:bg-forge-surface hover:border-forge-muted hover:-translate-y-px
+           active:translate-y-0 active:scale-[0.985]
+           disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-text {
+    @apply inline-flex items-center gap-1.5
+           whitespace-nowrap shrink-0
+           text-forge-ink font-semibold text-body-sm
+           border-b border-forge-ink/30 pb-0.5
+           transition-all duration-fast ease-forge
+           hover:text-forge-blue hover:border-forge-blue;
+  }
+
+  /* Card foundation */
+  .card {
+    @apply bg-forge-canvas rounded-lg border border-forge-border shadow-card
+           transition-all duration-standard;
+  }
+  .card-hover {
+    @apply hover:-translate-y-1 hover:shadow-card-hover;
+  }
+
+  /* Form foundations */
+  .input-base {
+    @apply w-full bg-forge-canvas border border-forge-border rounded-md
+           px-4 py-3 text-body-sm text-forge-ink placeholder-forge-subtle
+           transition-all duration-fast
+           focus:outline-none focus:ring-2 focus:ring-forge-blue/20 focus:border-forge-blue
+           disabled:bg-forge-surface disabled:cursor-not-allowed;
+  }
+  .input-error {
+    @apply border-status-error ring-2 ring-status-error/20;
+  }
+  .label-base {
+    @apply block text-label-sm font-semibold text-forge-ink mb-1.5;
+  }
+  .error-text  { @apply text-label-sm text-status-error mt-1; }
+  .helper-text { @apply text-label-sm text-forge-muted mt-1; }
+
+  /* Navigation */
+  .nav-link {
+    @apply text-body-sm font-medium text-forge-muted py-1 whitespace-nowrap shrink-0
+           transition-colors duration-fast hover:text-forge-ink;
+  }
+  .nav-link-active {
+    @apply text-forge-ink font-semibold;
+  }
+}
+
+/* ─── Utility Layer ─────────────────────────────────────────────────────────
+   ─────────────────────────────────────────────────────────────────────────── */
+@layer utilities {
+  .overflow-x-safe { overflow-x: clip; }
+  .text-balance    { text-wrap: balance; }
+  .select-none-decorative { @apply select-none pointer-events-none; }
+
+  /* Horizontal gradient feathering for single-line trust marquee */
+  .forge-marquee-mask {
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+  }
+
+  /* Seamless white studio blend + feathered edges for foreground mobile hero objects */
+  .forge-studio-cutout {
+    mix-blend-mode: multiply;
+    -webkit-mask-image: radial-gradient(ellipse 92% 88% at 50% 50%, #000 66%, transparent 100%);
+    mask-image: radial-gradient(ellipse 92% 88% at 50% 50%, #000 66%, transparent 100%);
+  }
+
+  /* Scroll-triggered architectural reveals (compositor-only) */
+  .forge-reveal {
+    transition-property: opacity, transform;
+    transition-duration: 550ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+  }
+  .forge-reveal[data-reveal="hidden"] {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  .forge-reveal[data-reveal="hidden"][data-direction="none"] {
+    transform: none;
+  }
+  .forge-reveal[data-reveal="visible"] {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    will-change: auto;
+  }
+
+  /* Zero-latency hero entrance stagger */
+  .hero-enter-1 { animation: hero-enter 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0ms both; }
+  .hero-enter-2 { animation: hero-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) 60ms both; }
+  .hero-enter-3 { animation: hero-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) 120ms both; }
+  .hero-enter-4 { animation: hero-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) 180ms both; }
+}
+
+/* ─── Prose: Long-Form Article Body ─────────────────────────────────────────
+   Used in InsightDetailPage for article body rendering.
+   Max reading width applied at container level (max-w-[680px]).
+   ─────────────────────────────────────────────────────────────────────────── */
+.prose-forge {
+  /* Base text */
+  font-family: var(--font-body);
+  font-size: 1.0625rem;        /* 17px — comfortable reading size */
+  line-height: 1.75;
+  color: var(--color-forge-secondary);
+
+  /* Paragraphs */
+  & p { margin-bottom: 1.5rem; }
+  & p:last-child { margin-bottom: 0; }
+
+  /* Headings */
+  & h2 {
+    font-family: var(--font-display);
+    font-size: clamp(1.375rem, 2.5vw, 1.75rem);
+    font-weight: 700;
+    color: var(--color-forge-ink);
+    letter-spacing: -0.025em;
+    line-height: 1.25;
+    margin-top: 2.5rem;
+    margin-bottom: 1rem;
+  }
+  & h3 {
+    font-family: var(--font-display);
+    font-size: clamp(1.125rem, 2vw, 1.375rem);
+    font-weight: 700;
+    color: var(--color-forge-ink);
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+  }
+  & h4 {
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    color: var(--color-forge-ink);
+    margin-top: 1.5rem;
+    margin-bottom: 0.5rem;
+  }
+
+  /* Lists */
+  & ul, & ol {
+    padding-left: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  & ul { list-style-type: disc; }
+  & ol { list-style-type: decimal; }
+  & li { margin-bottom: 0.5rem; }
+
+  /* Blockquote — pull quote treatment */
+  & blockquote {
+    border: 1px solid var(--color-forge-border);
+    padding: 1.25rem 1.5rem;
+    margin: 2rem 0;
+    background: var(--color-forge-surface);
+    border-radius: 0.75rem;
+    & p {
+      font-family: var(--font-display);
+      font-size: 1.125rem;
+      font-style: italic;
+      color: var(--color-forge-ink);
+      margin-bottom: 0;
+    }
+  }
+
+  /* Links */
+  & a {
+    color: var(--color-forge-blue);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    &:hover { color: var(--color-forge-blue-hover); }
+  }
+
+  /* Strong */
+  & strong {
+    font-weight: 700;
+    color: var(--color-forge-ink);
+  }
+
+  /* Inline images */
+  & img {
+    width: 100%;
+    height: auto;
+    border-radius: 0.75rem;
+    margin: 2rem 0;
+    border: 1px solid var(--color-forge-border);
+  }
+  & figcaption {
+    font-size: 0.8125rem;
+    color: var(--color-forge-muted);
+    text-align: center;
+    margin-top: -1.25rem;
+    margin-bottom: 2rem;
+  }
+
+  /* Code */
+  & code {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    background: var(--color-forge-container);
+    padding: 0.15em 0.4em;
+    border-radius: 0.25rem;
+    color: var(--color-forge-ink);
+  }
+
+  /* Horizontal rule */
+  & hr {
+    border: none;
+    border-top: 1px solid var(--color-forge-border);
+    margin: 2.5rem 0;
+  }
+}
+
+/* ─── Reduced Motion (Foundation for all future animation) ─────────────────
+   ALL animations added in later phases MUST honour this rule.
+   ─────────────────────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .forge-reveal[data-reveal="hidden"] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .forge-marquee-track {
+    display: none !important;
+  }
+  .forge-marquee-static {
+    display: flex !important;
+  }
+  .forge-marquee-mask {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
+/* ─── Mobile Responsiveness Overrides ───────────────────────────────────────
+   Comprehensive fixes for small-screen viewports (< 768px).
+   Prevents horizontal scroll, fixes text sizing, improves touch targets,
+   and ensures text on background images has proper contrast.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+/* Prevent horizontal overflow on any viewport */
+html, body {
+  overflow-x: hidden;
+  max-width: 100vw;
+}
+
+/* ── Section height: collapse tall min-heights on mobile ── */
+@media (max-width: 1023px) {
+  section[class*="min-h-[820px]"],
+  section[class*="min-h-[860px]"],
+  section[class*="min-h-[920px]"],
+  section[class*="min-h-[960px]"],
+  section[class*="min-h-[1080px]"] {
+    min-height: auto !important;
+  }
+}
+
+/* ── Typography: clamp fluid sizes to avoid overflow on tiny screens ── */
+@media (max-width: 480px) {
+  h1 { font-size: clamp(1.75rem, 8vw, 2.5rem) !important; line-height: 1.15 !important; }
+  h2 { font-size: clamp(1.4rem, 7vw, 2rem) !important; line-height: 1.2 !important; }
+  h3 { font-size: clamp(1.1rem, 5vw, 1.4rem) !important; }
+
+  /* Prevent very large display headings from overflowing */
+  .font-display {
+    word-break: break-word;
+    overflow-wrap: break-word;
+  }
+
+  /* Reduce huge tracking on mobile — doesn't need as much spread */
+  [class*="tracking-[0.2em]"] { letter-spacing: 0.1em !important; }
+}
+
+/* ── Touch targets: ensure interactive elements are at least 44px tall ── */
+@media (max-width: 767px) {
+  a[class*="rounded-full"],
+  button[class*="rounded-full"],
+  .btn-primary,
+  .btn-inverse,
+  .btn-ghost {
+    min-height: 44px;
+  }
+
+  /* Form controls — prevents iOS auto-zoom on focus (requires 16px min) */
+  input, select, textarea {
+    font-size: 16px !important;
+  }
+  input:not([type="radio"]):not([type="checkbox"]),
+  select {
+    min-height: 48px;
+  }
+  textarea { min-height: 96px !important; }
+}
+
+/* ── Prevent horizontal scroll on mobile containers ── */
+@media (max-width: 767px) {
+  [class*="overflow-x-auto"] {
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  [class*="overflow-x-auto"]::-webkit-scrollbar { display: none; }
+  [class*="overflow-x-auto"] > * { scroll-snap-align: start; }
+}
