@@ -73,14 +73,14 @@ export default function GlobalHeader() {
           <nav
             role="navigation"
             aria-label="Primary navigation"
-            className="flex flex-row flex-nowrap items-center justify-between h-[72px] w-full"
+            className="flex flex-row flex-nowrap items-center justify-between h-[64px] sm:h-[72px] w-full"
           >
             {/* ── Brand Mark ────────────────────────────────────────────── */}
             <BrandLogo
               to="/"
-              className="flex items-center gap-3 flex-shrink-0 group"
-              iconClassName="w-[28px] h-[28px]"
-              textClassName="font-display font-bold text-forge-ink text-[15px] tracking-[0.06em] uppercase leading-none select-none"
+              className="flex items-center gap-2.5 sm:gap-3 flex-shrink-0 group"
+              iconClassName="w-[24px] h-[24px] sm:w-[28px] sm:h-[28px]"
+              textClassName="font-display font-bold text-forge-ink text-[13.5px] sm:text-[15px] tracking-[0.06em] uppercase leading-none select-none"
               variant="dark"
             />
 
@@ -181,7 +181,7 @@ export default function GlobalHeader() {
 
       {/* ── Header Offset Spacer ────────────────────────────────────────── */}
       {/* Prevents content from being hidden under the fixed header */}
-      <div className="h-[72px]" aria-hidden="true" />
+      <div className="h-[64px] sm:h-[72px]" aria-hidden="true" />
     </>
   )
 }

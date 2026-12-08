@@ -232,7 +232,7 @@ function ConsequenceCard({
             <div className="flex items-baseline justify-between gap-2 mb-3">
               <div className="flex items-baseline gap-2">
                 <span
-                  className={`font-display text-3xl sm:text-[36px] font-extrabold leading-none tracking-tight tabular-nums transition-colors duration-300 ${
+                  className={`font-display text-2xl sm:text-[36px] font-extrabold leading-none tracking-tight tabular-nums transition-colors duration-300 ${
                     isFix
                       ? 'text-forge-blue'
                       : highlighted

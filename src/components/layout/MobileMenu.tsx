@@ -102,12 +102,12 @@ export default function MobileMenu({ id, isOpen, onClose }: MobileMenuProps) {
         ].join(' ')}
       >
         {/* Header row */}
-        <div className="flex items-center justify-between px-6 sm:px-8 h-[72px] border-b border-forge-border flex-shrink-0">
+        <div className="flex items-center justify-between px-5 sm:px-8 h-[64px] sm:h-[72px] border-b border-forge-border flex-shrink-0">
           <BrandLogo
             to="/"
-            className="flex items-center gap-3.5"
-            iconClassName="w-[34px] h-[34px]"
-            textClassName="font-display font-bold text-forge-ink text-[16px] tracking-[0.05em] uppercase leading-none"
+            className="flex items-center gap-3"
+            iconClassName="w-[26px] h-[26px] sm:w-[32px] sm:h-[32px]"
+            textClassName="font-display font-bold text-forge-ink text-[14px] sm:text-[16px] tracking-[0.05em] uppercase leading-none"
             variant="dark"
             onClick={onClose}
           />
@@ -147,8 +147,8 @@ export default function MobileMenu({ id, isOpen, onClose }: MobileMenuProps) {
                   className={({ isActive }) =>
                     [
                       'flex items-center justify-between',
-                      'px-4 py-4 rounded-lg',
-                      'font-display font-semibold text-[1rem]',
+                      'px-4 py-3.5 rounded-lg',
+                      'font-display font-semibold text-[0.9375rem]',
                       'transition-all duration-fast',
                       isActive
                         ? 'text-forge-blue bg-forge-blue-soft'

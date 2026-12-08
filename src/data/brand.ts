@@ -88,6 +88,6 @@ export const GOOGLE_REVIEWS: GoogleReview[] = [
     rating: 5,
     source: 'Google Review',
     quote:
-      "Working with Fortex Forge on my business design was a great experience! They did an amazing job bringing my vision to life, and I genuinely love how the design turned out. The creativity, attention to detail, and effort put into the work really stood out to me. If you're looking for a design agency that can help bring your ideas to life, I highly recommend Fortex Forge. They did a great job with mine, and I'm grateful for their work.",
+      "Working with Fortex Forge on my business design was a great experience! ❤️\n\nThey did an amazing job bringing my vision to life, and I genuinely love how the design turned out. The creativity, attention to detail, and effort put into the work really stood out to me.\n\nIf you're looking for a design agency that can help bring your ideas to life, I highly recommend Fortex Forge. They did a great job with mine, and I'm grateful for their work.",
   },
 ]

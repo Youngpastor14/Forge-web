@@ -12,9 +12,9 @@ const variantClass: Record<ButtonVariant, string> = {
 }
 
 const sizeClass: Record<ButtonSize, string> = {
-  sm: 'px-5 py-2.5 text-label-sm',
-  md: 'px-7 py-3.5 text-label-md',
-  lg: 'px-8 py-4 text-body-sm',
+  sm: 'px-4 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-label-sm',
+  md: 'px-5 py-2.5 sm:px-7 sm:py-3.5 text-[13px] sm:text-label-md',
+  lg: 'px-5 py-3 sm:px-8 sm:py-4 text-[13.5px] sm:text-body-sm',
 }
 
 function getButtonClasses(variant: ButtonVariant, size: ButtonSize, className: string) {

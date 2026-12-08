@@ -185,7 +185,7 @@ export default function ReviewGrid({ className = '', showHeader = true }: Review
                       {review.source}
                     </span>
                   </div>
-                  <blockquote className="text-body-sm text-forge-secondary leading-relaxed mb-5">
+                  <blockquote className="text-body-sm text-forge-secondary leading-relaxed mb-5 whitespace-pre-line">
                     “{review.quote}”
                   </blockquote>
                 </div>

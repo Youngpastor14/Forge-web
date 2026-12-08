@@ -40,7 +40,7 @@ export default function MetricCard({
             'font-display font-bold leading-none tracking-tight tabular-nums mb-2',
             accent ? 'text-forge-blue' : 'text-forge-ink',
           ].join(' ')}
-          style={{ fontSize: 'clamp(1.75rem, 3.2vw, 2.75rem)' }}
+          style={{ fontSize: 'clamp(1.5rem, 3.2vw, 2.75rem)' }}
           aria-label={`${value}: ${label}`}
         >
           {value}
@@ -60,17 +60,17 @@ export default function MetricCard({
   return (
     <div
       className={[
-        'rounded-lg p-6 lg:p-8 transition-shadow duration-standard hover:shadow-card-hover',
+        'rounded-lg p-5 sm:p-6 lg:p-8 transition-shadow duration-standard hover:shadow-card-hover',
         bgClass[bg],
         className,
       ].join(' ')}
     >
       <p
         className={[
-          'font-display font-bold leading-none tracking-tight tabular-nums mb-3',
+          'font-display font-bold leading-none tracking-tight tabular-nums mb-2.5 sm:mb-3',
           accent ? 'text-forge-blue' : 'text-forge-ink',
         ].join(' ')}
-        style={{ fontSize: 'clamp(2.25rem, 4vw, 3.25rem)' }}
+        style={{ fontSize: 'clamp(1.75rem, 4vw, 3.25rem)' }}
         aria-label={`${value}: ${label}`}
       >
         {value}

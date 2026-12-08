@@ -414,7 +414,7 @@ export default function WorkPage() {
                             {String(idx + 1).padStart(2, '0')}
                           </span>
                           <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-forge-muted truncate">
-                            {project.tags[0] ?? project.categories[0]} · {project.year}
+                            {project.tags[0] ?? project.categories[0]}
                           </span>
                         </div>
 

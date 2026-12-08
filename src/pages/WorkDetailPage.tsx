@@ -508,7 +508,7 @@ export default function WorkDetailPage() {
   const siblingProjects = projects.filter((p) => p.id !== project.id).slice(0, 3)
 
   const hasSteps = Array.isArray(project.caseStudySteps) && project.caseStudySteps.length > 0
-  const hasMeta = Boolean(project.industry || project.servicesLabel || project.timeline || project.year)
+  const hasMeta = Boolean(project.industry || project.servicesLabel || project.timeline)
   const hasSummary = Boolean(project.summary)
   // Avoid duplicating challenge / approach / outcome prose when interactive phase stepper renders them
   const hasProblem = !hasSteps && Boolean(project.problem)
@@ -571,7 +571,7 @@ export default function WorkDetailPage() {
 
           {/* Crisp Hairline Metadata Bar */}
           {hasMeta && (
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-8 py-6 border-y border-[#D3DCE8] mb-10 lg:mb-12">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-8 py-6 border-y border-[#D3DCE8] mb-10 lg:mb-12">
               {project.industry && (
                 <div>
                   <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-forge-muted block mb-1">
@@ -581,7 +581,7 @@ export default function WorkDetailPage() {
                 </div>
               )}
               {project.servicesLabel && (
-                <div className="lg:border-l lg:border-[#D3DCE8] lg:pl-8">
+                <div className="sm:border-l sm:border-[#D3DCE8] sm:pl-8">
                   <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-forge-muted block mb-1">
                     SCOPE
                   </span>
@@ -589,19 +589,11 @@ export default function WorkDetailPage() {
                 </div>
               )}
               {project.timeline && (
-                <div className="lg:border-l lg:border-[#D3DCE8] lg:pl-8">
+                <div className="sm:border-l sm:border-[#D3DCE8] sm:pl-8">
                   <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-forge-muted block mb-1">
                     TIMELINE
                   </span>
                   <span className="font-semibold text-forge-ink text-sm">{project.timeline}</span>
-                </div>
-              )}
-              {project.year && (
-                <div className="lg:border-l lg:border-[#D3DCE8] lg:pl-8">
-                  <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-forge-muted block mb-1">
-                    YEAR
-                  </span>
-                  <span className="font-semibold text-forge-ink text-sm tabular-nums">{project.year}</span>
                 </div>
               )}
             </div>
