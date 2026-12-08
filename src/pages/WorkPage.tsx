@@ -5,18 +5,17 @@ import { FOUNDER, PROOF_METRICS } from '@/data/brand'
 import type { ProjectCategory } from '@/types/content'
 import SectionEyebrow from '@/components/ui/SectionEyebrow'
 import ClientRosterStrip from '@/components/ui/ClientRosterStrip'
-import FinalCtaShowcase from '@/components/ui/FinalCtaShowcase'
 import Reveal from '@/components/ui/Reveal'
 import { Button, ButtonLink, ButtonAnchor } from '@/components/ui/Button'
 import { ForgeIcon, type IconName } from '@/components/ui/Icons'
 
 // ─── WorkPage ──────────────────────────────────────────────────────────────────
 // Unified Apple-grade editorial showcase architecture matching Services & About:
-//   1. Hero              — Original sunlit studio portfolio photography + L->R ticker
+//   1. Hero              — Single-viewport sunlit studio photography + L->R ticker
 //   2. Proof & Spotlight — Studio impact metrics + Haven Flagship card (/work/haven)
 //   3. All Work          — Zero-pill segmented filter + 6 linked case study cards
 //   4. Our Approach      — Paired Vanity vs Real Results matrix + 4 strategic pillars
-//   5. Closing CTA       — Blended sky-slate FinalCtaShowcase + ClientRosterStrip
+//   5. Closing CTA       — Clean centered closing decision band + ClientRosterStrip
 // ─────────────────────────────────────────────────────────────────────────────
 
 const WORK_TICKER_ITEMS = [
@@ -75,14 +74,14 @@ export default function WorkPage() {
   return (
     <>
       {/* ════════════════════════════════════════════════════════════════════
-          1. HERO — FULL-BLEED STUDIO SCENE WITH TEXT & CTAS ON THE WALL
+          1. HERO — FULL-BLEED STUDIO SCENE FITTING ABOVE THE FOLD
       ════════════════════════════════════════════════════════════════════ */}
       <section
-        className="relative min-h-[740px] sm:min-h-[800px] lg:min-h-[710px] xl:min-h-[780px] 2xl:min-h-[840px] flex flex-col justify-between border-b border-forge-border overflow-hidden bg-white"
+        className="relative min-h-[560px] h-[calc(100svh-64px)] sm:h-[calc(100svh-72px)] max-h-[760px] lg:max-h-[800px] flex flex-col justify-between border-b border-forge-border overflow-hidden bg-white"
         id="hero"
         aria-labelledby="work-hero-heading"
       >
-        {/* Full-Bleed Original Studio Scene (Desktop 16:9 + Mobile 9:16) */}
+        {/* Full-Bleed Studio Scene shifted upward so laptop, wall card & desk sit clearly above ticker */}
         <div
           className="absolute inset-0 pointer-events-none select-none z-0 overflow-hidden"
           aria-hidden="true"
@@ -90,7 +89,7 @@ export default function WorkPage() {
           <img
             src="/assets/work/01-portfolio-hero-mobile.webp"
             alt=""
-            className="lg:hidden w-full h-full object-cover object-bottom"
+            className="lg:hidden w-full h-full object-cover object-[50%_76%]"
             fetchPriority="high"
             loading="eager"
             decoding="async"
@@ -98,17 +97,17 @@ export default function WorkPage() {
           <img
             src="/assets/work/01-portfolio-hero.webp"
             alt=""
-            className="hidden lg:block w-full h-full object-cover object-center"
+            className="hidden lg:block w-full h-full object-cover object-[center_64%]"
             fetchPriority="high"
             loading="eager"
             decoding="async"
           />
-          {/* Mobile top-wall scrim fading above laptop & wall prints */}
+          {/* Mobile top-wall scrim protecting copy without washing out desk or laptop */}
           <div
             className="lg:hidden absolute inset-0"
             style={{
               background:
-                'linear-gradient(180deg, rgba(255,255,255,0.88) 0%, rgba(255,255,255,0.68) 28%, rgba(255,255,255,0) 44%)',
+                'linear-gradient(180deg, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.72) 28%, rgba(255,255,255,0.08) 45%, transparent 60%)',
             }}
           />
           {/* Desktop upper-left wall scrim ending cleanly before mug & laptop */}
@@ -116,29 +115,29 @@ export default function WorkPage() {
             className="hidden lg:block absolute inset-0"
             style={{
               background:
-                'radial-gradient(ellipse 45% 56% at 18% 30%, rgba(255,255,255,0.86) 0%, rgba(255,255,255,0.44) 54%, rgba(255,255,255,0) 100%)',
+                'radial-gradient(ellipse 46% 58% at 18% 30%, rgba(255,255,255,0.88) 0%, rgba(255,255,255,0.48) 54%, rgba(255,255,255,0) 100%)',
             }}
           />
         </div>
 
-        {/* Hero Copy — Sits on the Wall Above/Beside the Laptop Without Covering It */}
-        <div className="container-standard relative z-10 w-full flex-1 flex flex-col justify-start items-center lg:items-start text-center lg:text-left pt-8 sm:pt-11 lg:pt-10 xl:pt-14 pb-[25rem] sm:pb-[27rem] lg:pb-40">
+        {/* Hero Copy — Compact top-aligned composition so full hero + bottom marquee fit in one view */}
+        <div className="container-standard relative z-10 w-full flex-1 flex flex-col justify-start items-center lg:items-start text-center lg:text-left pt-5 sm:pt-7 lg:pt-10 xl:pt-12 pb-4 sm:pb-6 lg:pb-8">
           <div className="max-w-md lg:max-w-[430px] xl:max-w-[455px] w-full flex flex-col items-center lg:items-start">
             <div className="hero-enter-1">
-              <SectionEyebrow center className="lg:justify-start lg:text-left mb-2.5 sm:mb-3">
+              <SectionEyebrow center className="lg:justify-start lg:text-left mb-2 sm:mb-2.5">
                 OUR WORK
               </SectionEyebrow>
             </div>
 
             <h1
               id="work-hero-heading"
-              className="hero-enter-2 font-display text-[1.95rem] sm:text-5xl lg:text-[3rem] xl:text-[3.3rem] font-bold tracking-[-0.03em] text-forge-ink leading-[1.07] mb-3 sm:mb-4 text-balance"
+              className="hero-enter-2 font-display text-[1.75rem] sm:text-4xl lg:text-[2.85rem] xl:text-[3.2rem] font-bold tracking-[-0.03em] text-forge-ink leading-[1.08] mb-2.5 sm:mb-3.5 text-balance"
             >
               Ideas, brands and websites{' '}
               <span className="text-forge-blue">brought to life.</span>
             </h1>
 
-            <p className="hero-enter-3 text-[13.5px] sm:text-base lg:text-[17px] text-forge-secondary max-w-[335px] sm:max-w-md lg:max-w-[395px] mb-4 sm:mb-6 leading-relaxed">
+            <p className="hero-enter-3 text-[13.5px] sm:text-[15px] lg:text-[16px] text-forge-secondary max-w-[330px] sm:max-w-md lg:max-w-[395px] mb-3.5 sm:mb-5 leading-relaxed">
               A curated look at the brands, identities, and digital platforms we&apos;ve helped build—from early positioning to measurable traction.
             </p>
 
@@ -147,7 +146,7 @@ export default function WorkPage() {
                 href="#selected-work"
                 variant="primary"
                 size="md"
-                className="px-4 py-2.5 text-xs sm:text-sm sm:px-6 sm:py-3.5 whitespace-nowrap"
+                className="px-4 py-2 text-xs sm:text-sm sm:px-6 sm:py-3 whitespace-nowrap"
               >
                 Explore Our Work <span aria-hidden="true">↓</span>
               </ButtonAnchor>
@@ -155,7 +154,7 @@ export default function WorkPage() {
                 to="/contact"
                 variant="ghost"
                 size="md"
-                className="bg-white/95 backdrop-blur-sm px-4 py-2.5 text-xs sm:text-sm sm:px-6 sm:py-3.5 whitespace-nowrap"
+                className="bg-white/95 backdrop-blur-sm px-4 py-2 text-xs sm:text-sm sm:px-6 sm:py-3 whitespace-nowrap"
               >
                 Start a Project <span aria-hidden="true" className="text-xs font-mono">↗</span>
               </ButtonLink>
@@ -352,9 +351,9 @@ export default function WorkPage() {
               </h2>
             </Reveal>
 
-            {/* Clean Zero-Pill Segmented Filter */}
+            {/* Standalone Discipline Filter Buttons */}
             <div
-              className="inline-flex flex-wrap items-center gap-1 p-1 bg-[#F6F8FB] border border-[#DCE4EF] rounded-xl self-start lg:self-auto"
+              className="flex flex-wrap items-center gap-2 self-start lg:self-auto"
               role="group"
               aria-label="Filter projects by discipline"
             >
@@ -363,10 +362,10 @@ export default function WorkPage() {
                   key={cat}
                   type="button"
                   onClick={() => setActiveFilter(cat)}
-                  className={`px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap shrink-0 ${
+                  className={`px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium border transition-all whitespace-nowrap shrink-0 ${
                     activeFilter === cat
-                      ? 'bg-[#0D1117] text-white shadow-sm'
-                      : 'text-forge-secondary hover:text-forge-ink'
+                      ? 'bg-[#0D1117] border-[#0D1117] text-white shadow-sm'
+                      : 'bg-[#F6F8FB] border-[#DCE4EF] text-forge-secondary hover:text-forge-ink hover:border-forge-ink/30'
                   }`}
                   aria-pressed={activeFilter === cat}
                 >
@@ -588,10 +587,10 @@ export default function WorkPage() {
       </section>
 
       {/* ════════════════════════════════════════════════════════════════════
-          5. CLOSING CTA — UNIFIED MONUMENT SHOWCASE
+          5. CLOSING CTA — CLEAN CENTERED DECISION SECTION
       ════════════════════════════════════════════════════════════════════ */}
       <section
-        className="relative py-20 sm:py-28 lg:py-32 border-t border-[#D6E1EF] overflow-hidden"
+        className="relative py-16 sm:py-24 lg:py-28 border-t border-[#D6E1EF] overflow-hidden"
         style={{
           background:
             'linear-gradient(180deg, #D8E4EC 0%, #E1EBF2 42%, #EEF2F6 78%, #E7ECF2 100%)',
@@ -603,83 +602,77 @@ export default function WorkPage() {
           className="pointer-events-none absolute inset-0 z-0"
           style={{
             background:
-              'radial-gradient(ellipse 65% 60% at 82% 50%, rgba(21, 87, 255, 0.06) 0%, transparent 72%)',
+              'radial-gradient(ellipse 65% 60% at 50% 42%, rgba(21, 87, 255, 0.06) 0%, transparent 72%)',
           }}
           aria-hidden="true"
         />
 
         <div className="container-standard relative z-10 w-full">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 xl:gap-16 items-center">
-            <div className="lg:col-span-6">
-              <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
-                <SectionEyebrow className="mb-0">LET&apos;S BUILD YOURS</SectionEyebrow>
-                <span className="hidden sm:inline text-[11px] font-mono uppercase tracking-widest text-forge-muted font-semibold">
-                  Forging Absolute Clarity
+          <div className="max-w-3xl mx-auto text-center">
+            <div className="flex flex-col items-center gap-2 mb-5">
+              <SectionEyebrow center className="mb-0">LET&apos;S BUILD YOURS</SectionEyebrow>
+              <span className="text-[11px] font-mono uppercase tracking-widest text-forge-muted font-semibold">
+                Forging Absolute Clarity
+              </span>
+            </div>
+
+            <h2
+              id="work-cta-heading"
+              className="font-display text-3xl sm:text-5xl lg:text-[52px] font-bold tracking-[-0.035em] text-forge-ink leading-[1.08] mb-5 text-balance"
+            >
+              Your brand could{' '}
+              <span className="text-forge-blue">do this too.</span>
+            </h2>
+
+            <p className="text-base sm:text-lg text-forge-secondary leading-relaxed max-w-xl mx-auto mb-8">
+              Strategy. Design. Technology. Real business traction. Let&apos;s turn your offer into a brand buyers trust immediately—and a website engineered to convert them.
+            </p>
+
+            <div className="flex flex-wrap items-center justify-center gap-3.5 sm:gap-4 mb-10">
+              <ButtonLink to="/contact" variant="primary" size="lg">
+                Start a Project <span aria-hidden="true">↗</span>
+              </ButtonLink>
+              <ButtonLink
+                to="/services"
+                variant="ghost"
+                size="lg"
+                className="bg-white/90 backdrop-blur-sm"
+              >
+                Explore Services
+              </ButtonLink>
+            </div>
+
+            <div className="pt-7 border-t border-[#CFDCEB] flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
+              <div className="flex items-center gap-2 shrink-0">
+                <ForgeIcon name="users" className="w-4 h-4 text-forge-blue shrink-0" />
+                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.05em] text-forge-ink whitespace-nowrap">
+                  Strategic Partner
                 </span>
               </div>
 
-              <h2
-                id="work-cta-heading"
-                className="font-display text-4xl sm:text-5xl lg:text-[52px] font-bold tracking-[-0.035em] text-forge-ink leading-[1.07] mb-6 text-balance"
-              >
-                Your brand could{' '}
-                <span className="text-forge-blue">do this too.</span>
-              </h2>
+              <div className="hidden sm:block w-px h-4 bg-[#CFDCEB] shrink-0" aria-hidden="true" />
 
-              <p className="text-base sm:text-lg text-forge-secondary leading-relaxed max-w-xl mb-9">
-                Strategy. Design. Technology. Real business traction. Let&apos;s turn your offer into a brand buyers trust immediately—and a website engineered to convert them.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-4 mb-10 sm:mb-12">
-                <ButtonLink to="/contact" variant="primary" size="lg">
-                  Start a Project <span aria-hidden="true">↗</span>
-                </ButtonLink>
-                <ButtonLink
-                  to="/services"
-                  variant="ghost"
-                  size="lg"
-                  className="bg-white/90 backdrop-blur-sm"
-                >
-                  Explore Services
-                </ButtonLink>
+              <div className="flex items-center gap-2 shrink-0">
+                <ForgeIcon name="chart" className="w-4 h-4 text-forge-blue shrink-0" />
+                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.05em] text-forge-ink whitespace-nowrap">
+                  Built For Growth
+                </span>
               </div>
 
-              <div className="pt-7 border-t border-[#CFDCEB] flex flex-wrap sm:flex-nowrap items-center gap-x-4 xl:gap-x-5 gap-y-3">
-                <div className="flex items-center gap-2 shrink-0">
-                  <ForgeIcon name="users" className="w-4 h-4 text-forge-blue shrink-0" />
-                  <span className="text-[10px] xl:text-[11px] font-bold uppercase tracking-[0.05em] text-forge-ink whitespace-nowrap">
-                    Strategic Partner
-                  </span>
-                </div>
+              <div className="hidden sm:block w-px h-4 bg-[#CFDCEB] shrink-0" aria-hidden="true" />
 
-                <div className="hidden sm:block w-px h-4 bg-[#CFDCEB] shrink-0" aria-hidden="true" />
-
-                <div className="flex items-center gap-2 shrink-0">
-                  <ForgeIcon name="chart" className="w-4 h-4 text-forge-blue shrink-0" />
-                  <span className="text-[10px] xl:text-[11px] font-bold uppercase tracking-[0.05em] text-forge-ink whitespace-nowrap">
-                    Built For Growth
-                  </span>
-                </div>
-
-                <div className="hidden sm:block w-px h-4 bg-[#CFDCEB] shrink-0" aria-hidden="true" />
-
-                <div className="flex items-center gap-2 shrink-0">
-                  <ForgeIcon name="shield" className="w-4 h-4 text-forge-blue shrink-0" />
-                  <span className="text-[10px] xl:text-[11px] font-bold uppercase tracking-[0.05em] text-forge-ink whitespace-nowrap">
-                    Real Impact
-                  </span>
-                </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <ForgeIcon name="shield" className="w-4 h-4 text-forge-blue shrink-0" />
+                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.05em] text-forge-ink whitespace-nowrap">
+                  Real Impact
+                </span>
               </div>
-            </div>
-
-            <div className="lg:col-span-6">
-              <FinalCtaShowcase />
             </div>
           </div>
 
           <ClientRosterStrip
             label="TRUSTED BY BUILDERS ACROSS AFRICA & BEYOND"
-            className="mt-12 lg:mt-16 border-t border-[#CFDCEB]"
+            className="mt-12 lg:mt-14 border-t border-[#CFDCEB]"
           />
         </div>
       </section>

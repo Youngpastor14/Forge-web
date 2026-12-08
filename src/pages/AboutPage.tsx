@@ -5,7 +5,6 @@ import ClientRosterStrip from '@/components/ui/ClientRosterStrip'
 import ReviewGrid from '@/components/ui/ReviewGrid'
 import PrinciplesShowcase from '@/components/ui/PrinciplesShowcase'
 import PhilosophyStackAnimation from '@/components/ui/PhilosophyStackAnimation'
-import FinalCtaShowcase from '@/components/ui/FinalCtaShowcase'
 import Reveal from '@/components/ui/Reveal'
 import { ButtonLink, ButtonAnchor } from '@/components/ui/Button'
 import { ForgeIcon, type IconName } from '@/components/ui/Icons'
@@ -28,46 +27,46 @@ import { FOUNDER, PROOF_METRICS } from '@/data/brand'
 const goodFit = [
   {
     title: "You're building something real",
-    body: 'A product, service or company with genuine potential and commitment.',
+    body: 'Genuine product or service with real commitment.',
   },
   {
-    title: 'You value strategy, not just aesthetics',
-    body: 'You want more than a logo. You want clarity, direction and lasting results.',
+    title: 'You value strategy over vanity',
+    body: 'Clarity, direction, and results — not just a quick logo.',
   },
   {
     title: "You're ready to invest in growth",
-    body: 'You understand that a strong brand creates real, compounding business value.',
+    body: 'Recognizing strong branding as compounding equity.',
   },
   {
-    title: 'You want a thoughtful partner',
-    body: "You're open to honest collaboration, rigorous feedback and a strategic process.",
+    title: 'You want an honest partner',
+    body: 'Open to feedback, challenge, and strategic craft.',
   },
   {
-    title: 'You care about long-term impact',
-    body: "You're building for decades, not just tomorrow's vanity metrics.",
+    title: 'You care about lasting impact',
+    body: 'Building for long-term market leadership.',
   },
 ]
 
 const notFit = [
   {
-    title: 'You just need a quick, cheap logo',
-    body: "We're not an assembly line design shop. We're a strategic branding partner.",
+    title: 'You just need a cheap, fast logo',
+    body: 'We craft strategic systems, not quick templates.',
   },
   {
-    title: "You're looking for overnight results",
-    body: 'Exceptional, lasting brands take intentional craft and disciplined execution.',
+    title: 'You expect overnight magic',
+    body: 'Durable brands take intentional craft and rigor.',
   },
   {
-    title: "You're not open to feedback",
-    body: 'We actively challenge assumptions and ask the difficult questions that unlock traction.',
+    title: "You're closed to honest feedback",
+    body: 'Growth requires challenging old assumptions.',
   },
   {
-    title: 'You see branding as an expense',
-    body: 'We collaborate exclusively with leaders who recognize positioning as an investment.',
+    title: 'You view branding as mere cost',
+    body: 'We partner with founders who invest in positioning.',
   },
   {
-    title: "You're not serious about growth",
-    body: "If you aren't ready to push forward decisively, we might not be the right fit — yet.",
+    title: "You aren't ready to push forward",
+    body: 'Momentum demands decisive founder commitment.',
   },
 ]
 
@@ -536,15 +535,15 @@ export default function AboutPage() {
       </section>
 
       {/* ════════════════════════════════════════════════════════════════════
-          7. PARTNER FIT (WHO THIS WORKS FOR)
+          7. PARTNER FIT (WHO THIS WORKS FOR — Unified Compact Card)
       ════════════════════════════════════════════════════════════════════ */}
       <section
-        className="relative py-20 lg:py-28 bg-[#F4F7FB] border-b border-forge-border overflow-hidden"
+        className="relative py-12 sm:py-16 lg:py-24 bg-[#F4F7FB] border-b border-forge-border overflow-hidden"
         id="audience"
         aria-labelledby="partner-fit-heading"
       >
         <div className="container-standard relative z-10 w-full">
-          <div className="flex items-center justify-between gap-8 mb-10 lg:mb-12">
+          <div className="flex items-center justify-between gap-8 mb-3 sm:mb-6">
             <SectionEyebrow className="mb-0">WHO THIS WORKS FOR</SectionEyebrow>
 
             <span className="hidden lg:inline text-[11px] font-mono uppercase tracking-widest text-forge-muted font-semibold">
@@ -552,74 +551,68 @@ export default function AboutPage() {
             </span>
           </div>
 
-          <div className="max-w-3xl mb-12">
+          <div className="max-w-3xl mb-5 sm:mb-8">
             <h2
               id="partner-fit-heading"
-              className="text-4xl sm:text-5xl font-display font-bold text-forge-ink leading-tight mb-4 tracking-[-0.03em]"
+              className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold text-forge-ink leading-tight mb-2 tracking-[-0.03em]"
             >
               The right partners build further.{' '}
               <span className="text-forge-blue">Together.</span>
             </h2>
-            <p className="text-base sm:text-lg text-forge-secondary leading-relaxed">
-              We work with ambitious founders and business owners who understand that a clear brand isn&apos;t a luxury — it&apos;s an essential growth advantage.
+            <p className="text-xs sm:text-base text-forge-secondary leading-relaxed">
+              We work with ambitious founders who treat a clear brand as a decisive growth advantage.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            {/* Good fit */}
-            <Reveal className="flex">
-              <div className="bg-white rounded-2xl p-8 lg:p-10 border border-forge-blue/25 shadow-[0_14px_38px_-18px_rgba(21,87,255,0.14)] w-full">
-                <div className="flex items-center gap-3 pb-6 border-b border-forge-border mb-8">
-                  <div className="w-7 h-7 rounded-lg bg-forge-blue-soft text-forge-blue flex items-center justify-center" aria-hidden="true">
-                    <ForgeIcon name="check" className="w-4 h-4" />
+          <Reveal>
+            <div className="bg-white rounded-2xl border border-[#DCE4EF] shadow-[0_14px_38px_-18px_rgba(21,87,255,0.1)] overflow-hidden grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-forge-border">
+              {/* Good fit half */}
+              <div className="p-4 sm:p-6 lg:p-8 bg-white">
+                <div className="flex items-center gap-2.5 pb-2.5 sm:pb-4 border-b border-forge-border mb-3 sm:mb-5">
+                  <div className="w-6 h-6 rounded-md bg-forge-blue-soft text-forge-blue flex items-center justify-center shrink-0" aria-hidden="true">
+                    <ForgeIcon name="check" className="w-3.5 h-3.5" />
                   </div>
-                  <h3 className="font-mono text-xs uppercase tracking-wider font-bold text-forge-ink">
+                  <h3 className="font-mono text-[11px] sm:text-xs uppercase tracking-wider font-bold text-forge-ink">
                     YOU&apos;RE A GOOD FIT IF
                   </h3>
                 </div>
-                <ul className="space-y-6">
+                <ul className="space-y-2 sm:space-y-3.5">
                   {goodFit.map((item) => (
-                    <li key={item.title} className="flex items-start gap-4">
-                      <div className="w-9 h-9 rounded-lg bg-[#F4F7FF] border border-forge-blue/20 flex items-center justify-center text-forge-blue shrink-0" aria-hidden="true">
-                        <ForgeIcon name="check" className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <h4 className="font-display font-bold text-base text-forge-ink">{item.title}</h4>
-                        <p className="text-sm text-forge-secondary mt-1">{item.body}</p>
+                    <li key={item.title} className="flex items-start gap-2.5">
+                      <ForgeIcon name="check" className="w-3.5 h-3.5 text-forge-blue mt-0.5 shrink-0" />
+                      <div className="text-xs sm:text-sm leading-snug">
+                        <span className="font-display font-bold text-forge-ink">{item.title}</span>
+                        <span className="text-forge-secondary"> — {item.body}</span>
                       </div>
                     </li>
                   ))}
                 </ul>
               </div>
-            </Reveal>
 
-            {/* Not right fit */}
-            <Reveal delay={80} className="flex">
-              <div className="bg-white/90 rounded-2xl p-8 lg:p-10 border border-[#DCE4EF] shadow-[0_10px_28px_-16px_rgba(13,17,23,0.06)] w-full">
-                <div className="flex items-center gap-3 pb-6 border-b border-forge-border mb-8">
-                  <div className="w-7 h-7 rounded-lg bg-forge-container text-forge-muted flex items-center justify-center" aria-hidden="true">
-                    <ForgeIcon name="cross" className="w-4 h-4" />
+              {/* Not right fit half */}
+              <div className="p-4 sm:p-6 lg:p-8 bg-[#FAFBFD]">
+                <div className="flex items-center gap-2.5 pb-2.5 sm:pb-4 border-b border-forge-border mb-3 sm:mb-5">
+                  <div className="w-6 h-6 rounded-md bg-forge-container text-forge-muted flex items-center justify-center shrink-0" aria-hidden="true">
+                    <ForgeIcon name="cross" className="w-3.5 h-3.5" />
                   </div>
-                  <h3 className="font-mono text-xs uppercase tracking-wider font-bold text-forge-muted">
-                    WE&apos;RE PROBABLY WRONG FOR YOU IF
+                  <h3 className="font-mono text-[11px] sm:text-xs uppercase tracking-wider font-bold text-forge-muted">
+                    PROBABLY NOT A FIT IF
                   </h3>
                 </div>
-                <ul className="space-y-6">
+                <ul className="space-y-2 sm:space-y-3.5">
                   {notFit.map((item) => (
-                    <li key={item.title} className="flex items-start gap-4">
-                      <div className="w-9 h-9 rounded-lg bg-forge-container flex items-center justify-center text-forge-muted shrink-0" aria-hidden="true">
-                        <ForgeIcon name="cross" className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <h4 className="font-display font-bold text-base text-forge-ink">{item.title}</h4>
-                        <p className="text-sm text-forge-muted mt-1">{item.body}</p>
+                    <li key={item.title} className="flex items-start gap-2.5">
+                      <ForgeIcon name="cross" className="w-3.5 h-3.5 text-forge-muted mt-0.5 shrink-0" />
+                      <div className="text-xs sm:text-sm leading-snug">
+                        <span className="font-display font-bold text-forge-ink">{item.title}</span>
+                        <span className="text-forge-muted"> — {item.body}</span>
                       </div>
                     </li>
                   ))}
                 </ul>
               </div>
-            </Reveal>
-          </div>
+            </div>
+          </Reveal>
         </div>
       </section>
 
@@ -735,10 +728,10 @@ export default function AboutPage() {
       </section>
 
       {/* ════════════════════════════════════════════════════════════════════
-          10. CLOSING CTA (Split Layout + Blended Obsidian Monument)
+          10. CLOSING CTA — CLEAN CENTERED DECISION SECTION
       ════════════════════════════════════════════════════════════════════ */}
       <section
-        className="relative py-20 sm:py-28 lg:py-32 border-t border-[#D6E1EF] overflow-hidden"
+        className="relative py-16 sm:py-24 lg:py-28 border-t border-[#D6E1EF] overflow-hidden"
         style={{
           background:
             'linear-gradient(180deg, #D8E4EC 0%, #E1EBF2 42%, #EEF2F6 78%, #E7ECF2 100%)',
@@ -750,73 +743,66 @@ export default function AboutPage() {
           className="pointer-events-none absolute inset-0 z-0"
           style={{
             background:
-              'radial-gradient(ellipse 65% 60% at 82% 50%, rgba(21, 87, 255, 0.06) 0%, transparent 72%)',
+              'radial-gradient(ellipse 65% 60% at 50% 42%, rgba(21, 87, 255, 0.06) 0%, transparent 72%)',
           }}
           aria-hidden="true"
         />
 
         <div className="container-standard relative z-10 w-full">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 xl:gap-16 items-center">
-            <div className="lg:col-span-6">
-              <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
-                <SectionEyebrow className="mb-0">READY FOR WHAT&apos;S NEXT?</SectionEyebrow>
-                <span className="hidden sm:inline text-[11px] font-mono uppercase tracking-widest text-forge-muted font-semibold">
-                  Same Vision · Bigger Possibilities
+          <div className="max-w-3xl mx-auto text-center">
+            <div className="flex flex-col items-center gap-2 mb-5">
+              <SectionEyebrow center className="mb-0">READY FOR WHAT&apos;S NEXT?</SectionEyebrow>
+              <span className="text-[11px] font-mono uppercase tracking-widest text-forge-muted font-semibold">
+                Same Vision · Bigger Possibilities
+              </span>
+            </div>
+
+            <h2
+              id="about-cta-heading"
+              className="text-3xl sm:text-5xl lg:text-[52px] font-display font-bold text-forge-ink leading-[1.08] mb-5 tracking-[-0.03em] text-balance"
+            >
+              Ready to stop losing to{' '}
+              <span className="text-forge-blue">worse competitors?</span>
+            </h2>
+
+            <p className="text-base sm:text-lg text-forge-secondary leading-relaxed max-w-xl mx-auto mb-8">
+              You have a great idea, a solid product, and real potential. Now it&apos;s time to build a brand that reflects it — one that creates trust, opens doors and drives growth.
+            </p>
+
+            <div className="flex flex-wrap items-center justify-center gap-3.5 sm:gap-4 mb-10">
+              <ButtonLink to="/contact" variant="inverse" size="lg">
+                Let&apos;s Talk <span className="text-xs font-mono" aria-hidden="true">↗</span>
+              </ButtonLink>
+              <ButtonLink to="/services" variant="ghost" size="lg" className="bg-white/90 backdrop-blur-sm">
+                View Our Services
+              </ButtonLink>
+            </div>
+
+            <div className="pt-7 border-t border-[#CFDCEB] flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
+              <div className="flex items-center gap-2 shrink-0">
+                <ForgeIcon name="calendar" className="w-4 h-4 text-forge-blue shrink-0" />
+                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.04em] text-forge-ink whitespace-nowrap">
+                  30-Min Discovery Call
                 </span>
               </div>
 
-              <h2
-                id="about-cta-heading"
-                className="text-4xl sm:text-5xl lg:text-[54px] font-display font-bold text-forge-ink leading-[1.07] mb-6 tracking-[-0.03em]"
-              >
-                Ready to stop losing to{' '}
-                <br />
-                <span className="text-forge-blue">worse competitors?</span>
-              </h2>
+              <div className="hidden sm:block w-px h-4 bg-[#CFDCEB] shrink-0" aria-hidden="true" />
 
-              <p className="text-base sm:text-lg text-forge-secondary leading-relaxed max-w-xl mb-9">
-                You have a great idea, a solid product, and real potential. Now it&apos;s time to build a brand that reflects it — one that creates trust, opens doors and drives growth.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-4 mb-10 sm:mb-12">
-                <ButtonLink to="/contact" variant="inverse" size="lg">
-                  Let&apos;s Talk <span className="text-xs font-mono" aria-hidden="true">↗</span>
-                </ButtonLink>
-                <ButtonLink to="/services" variant="ghost" size="lg" className="bg-white/90 backdrop-blur-sm">
-                  View Our Services
-                </ButtonLink>
+              <div className="flex items-center gap-2 shrink-0">
+                <ForgeIcon name="file" className="w-4 h-4 text-forge-blue shrink-0" />
+                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.04em] text-forge-ink whitespace-nowrap">
+                  Clear Roadmap &amp; Proposal
+                </span>
               </div>
 
-              <div className="pt-7 border-t border-[#CFDCEB] flex flex-wrap sm:flex-nowrap items-center gap-x-4 xl:gap-x-5 gap-y-3">
-                <div className="flex items-center gap-2 shrink-0">
-                  <ForgeIcon name="calendar" className="w-4 h-4 text-forge-blue shrink-0" />
-                  <span className="text-[10px] xl:text-[11px] font-bold uppercase tracking-[0.04em] text-forge-ink whitespace-nowrap">
-                    30-Min Discovery Call
-                  </span>
-                </div>
+              <div className="hidden sm:block w-px h-4 bg-[#CFDCEB] shrink-0" aria-hidden="true" />
 
-                <div className="hidden sm:block w-px h-4 bg-[#CFDCEB] shrink-0" aria-hidden="true" />
-
-                <div className="flex items-center gap-2 shrink-0">
-                  <ForgeIcon name="file" className="w-4 h-4 text-forge-blue shrink-0" />
-                  <span className="text-[10px] xl:text-[11px] font-bold uppercase tracking-[0.04em] text-forge-ink whitespace-nowrap">
-                    Clear Roadmap &amp; Proposal
-                  </span>
-                </div>
-
-                <div className="hidden sm:block w-px h-4 bg-[#CFDCEB] shrink-0" aria-hidden="true" />
-
-                <div className="flex items-center gap-2 shrink-0">
-                  <ForgeIcon name="users" className="w-4 h-4 text-forge-blue shrink-0" />
-                  <span className="text-[10px] xl:text-[11px] font-bold uppercase tracking-[0.04em] text-forge-ink whitespace-nowrap">
-                    No Obligation · Just Clarity
-                  </span>
-                </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <ForgeIcon name="users" className="w-4 h-4 text-forge-blue shrink-0" />
+                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.04em] text-forge-ink whitespace-nowrap">
+                  No Obligation · Just Clarity
+                </span>
               </div>
-            </div>
-
-            <div className="lg:col-span-6">
-              <FinalCtaShowcase />
             </div>
           </div>
         </div>

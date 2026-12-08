@@ -147,7 +147,7 @@ export default function InsightsPage() {
           1. HERO — ORIGINAL STUDIO SCENE WITH HIGH-CONTRAST OBSIDIAN TICKER
       ════════════════════════════════════════════════════════════════════ */}
       <section
-        className="relative min-h-[720px] sm:min-h-[780px] lg:min-h-[700px] xl:min-h-[760px] 2xl:min-h-[820px] flex flex-col justify-between border-b border-forge-border overflow-hidden bg-white"
+        className="relative min-h-[560px] h-[calc(100svh-64px)] sm:h-[calc(100svh-72px)] max-h-[760px] lg:max-h-[800px] flex flex-col justify-between border-b border-forge-border overflow-hidden bg-white"
         aria-labelledby="insights-hero-heading"
       >
         <div
@@ -157,7 +157,7 @@ export default function InsightsPage() {
           <img
             src="/assets/insights/01-hero-mobile.webp"
             alt=""
-            className="lg:hidden w-full h-full object-cover object-bottom"
+            className="lg:hidden w-full h-full object-cover object-[50%_78%]"
             fetchPriority="high"
             loading="eager"
             decoding="async"
@@ -165,7 +165,7 @@ export default function InsightsPage() {
           <img
             src="/assets/insights/01-hero.webp"
             alt=""
-            className="hidden lg:block w-full h-full object-cover object-center"
+            className="hidden lg:block w-full h-full object-cover object-[center_64%]"
             fetchPriority="high"
             loading="eager"
             decoding="async"
@@ -175,7 +175,7 @@ export default function InsightsPage() {
             className="lg:hidden absolute inset-0"
             style={{
               background:
-                'linear-gradient(180deg, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.72) 28%, rgba(255,255,255,0) 45%)',
+                'linear-gradient(180deg, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.72) 28%, rgba(255,255,255,0.08) 45%, transparent 62%)',
             }}
           />
           {/* Desktop upper-left window scrim protecting slat wall art & stacked books */}
@@ -183,28 +183,28 @@ export default function InsightsPage() {
             className="hidden lg:block absolute inset-0"
             style={{
               background:
-                'radial-gradient(ellipse 46% 60% at 18% 30%, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.68) 54%, rgba(255,255,255,0) 100%)',
+                'radial-gradient(ellipse 46% 58% at 18% 30%, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.62) 54%, rgba(255,255,255,0) 100%)',
             }}
           />
         </div>
 
-        <div className="container-standard relative z-10 w-full flex-1 flex flex-col justify-start items-center lg:items-start text-center lg:text-left pt-8 sm:pt-11 lg:pt-12 xl:pt-14 pb-[23rem] sm:pb-[26rem] lg:pb-36">
+        <div className="container-standard relative z-10 w-full flex-1 flex flex-col justify-start items-center lg:items-start text-center lg:text-left pt-5 sm:pt-7 lg:pt-10 xl:pt-12 pb-4 sm:pb-6 lg:pb-8">
           <div className="max-w-md lg:max-w-[420px] xl:max-w-[445px] w-full flex flex-col items-center lg:items-start">
             <div className="hero-enter-1">
-              <SectionEyebrow tone="blue" center className="lg:justify-start lg:text-left mb-2.5 sm:mb-3">
+              <SectionEyebrow tone="blue" center className="lg:justify-start lg:text-left mb-2 sm:mb-2.5">
                 INSIGHTS
               </SectionEyebrow>
             </div>
 
             <h1
               id="insights-hero-heading"
-              className="hero-enter-2 font-display text-[2rem] sm:text-5xl lg:text-[3rem] xl:text-[3.35rem] font-bold tracking-[-0.03em] text-forge-ink leading-[1.07] mb-3.5 sm:mb-4 text-balance"
+              className="hero-enter-2 font-display text-[1.75rem] sm:text-4xl lg:text-[2.85rem] xl:text-[3.2rem] font-bold tracking-[-0.03em] text-forge-ink leading-[1.08] mb-2.5 sm:mb-3.5 text-balance"
             >
               Ideas for a clearer,{' '}
               <span className="text-forge-blue">stronger tomorrow.</span>
             </h1>
 
-            <p className="hero-enter-3 text-[13.5px] sm:text-base lg:text-[17px] text-forge-secondary max-w-[335px] sm:max-w-md lg:max-w-[395px] mb-5 sm:mb-7 leading-relaxed">
+            <p className="hero-enter-3 text-[13.5px] sm:text-[15px] lg:text-[16px] text-forge-secondary max-w-[330px] sm:max-w-md lg:max-w-[395px] mb-3.5 sm:mb-5 leading-relaxed">
               Practical thinking on brand positioning, visual craft, and digital authority for ambitious founders.
             </p>
 
@@ -213,7 +213,7 @@ export default function InsightsPage() {
                 href="#latest-perspectives"
                 variant="primary"
                 size="md"
-                className="px-4 py-2.5 text-xs sm:text-sm sm:px-6 sm:py-3.5 whitespace-nowrap"
+                className="px-4 py-2 text-xs sm:text-sm sm:px-6 sm:py-3 whitespace-nowrap"
               >
                 Explore Essays <span aria-hidden="true">↓</span>
               </ButtonAnchor>
@@ -221,7 +221,7 @@ export default function InsightsPage() {
                 to={featured.href}
                 variant="ghost"
                 size="md"
-                className="bg-white/95 backdrop-blur-sm px-4 py-2.5 text-xs sm:text-sm sm:px-6 sm:py-3.5 whitespace-nowrap"
+                className="bg-white/95 backdrop-blur-sm px-4 py-2 text-xs sm:text-sm sm:px-6 sm:py-3 whitespace-nowrap"
               >
                 Read Featured Essay
               </ButtonLink>
@@ -231,7 +231,7 @@ export default function InsightsPage() {
 
         {/* High-Contrast Anchored Obsidian Marquee */}
         <div
-          className="relative z-10 w-full bg-forge-ink text-white border-t border-white/10 py-3.5 overflow-hidden select-none"
+          className="relative z-10 w-full bg-forge-ink text-white border-t border-white/10 py-3 sm:py-3.5 overflow-hidden select-none"
           aria-hidden="true"
         >
           <div className="flex w-max animate-marquee-ltr">
@@ -371,7 +371,7 @@ export default function InsightsPage() {
 
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-10 pb-6 border-b border-forge-border">
             <div
-              className="inline-flex flex-wrap items-center gap-1 p-1 bg-forge-canvas border border-forge-border rounded-xl self-start"
+              className="flex flex-wrap items-center gap-2 self-start"
               role="group"
               aria-label="Filter essays by discipline"
             >
@@ -382,10 +382,10 @@ export default function InsightsPage() {
                     key={tab}
                     type="button"
                     onClick={() => setActiveTab(tab)}
-                    className={`px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-fast whitespace-nowrap ${
+                    className={`px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold border transition-all duration-fast whitespace-nowrap ${
                       isActive
-                        ? 'bg-forge-ink text-white shadow-subtle'
-                        : 'text-forge-secondary hover:text-forge-ink hover:bg-forge-surface'
+                        ? 'bg-forge-ink border-forge-ink text-white shadow-subtle'
+                        : 'bg-forge-canvas border-forge-border text-forge-secondary hover:text-forge-ink hover:border-forge-ink/30'
                     }`}
                     aria-pressed={isActive}
                   >

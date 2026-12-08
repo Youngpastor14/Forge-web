@@ -9,7 +9,6 @@ import StoneCarveHero from '@/components/ui/StoneCarveHero'
 import ApproachShowcase from '@/components/ui/ApproachShowcase'
 import ProcessShowcase from '@/components/ui/ProcessShowcase'
 import ConsequenceShowcase from '@/components/ui/ConsequenceShowcase'
-import FinalCtaShowcase from '@/components/ui/FinalCtaShowcase'
 import { ButtonLink } from '@/components/ui/Button'
 import { ForgeIcon } from '@/components/ui/Icons'
 import { PROOF_METRICS } from '@/data/brand'
@@ -23,8 +22,8 @@ import { homeFaqs } from '@/data/faqs'
 //   4. OurApproach    — transformation artwork + 3-discipline grid
 //   5. Process        — 4-stage numbered timeline + artwork backbone
 //   6. Consequences   — escalation monoliths + 3-period cards + CTA
-//   7. FAQ            — split: FAQList left (7-col), editorial quote/CTA right (5-col)
-//   8. FinalCTA       — brand monument asset right, dual CTA, trust badges
+//   7. FAQ            — clean Services-style 12-col split + bordered FAQList card
+//   8. FinalCTA       — clean centered closing decision section
 // ─────────────────────────────────────────────────────────────────────────────
 
 export default function HomePage() {
@@ -359,83 +358,54 @@ export default function HomePage() {
       </section>
 
       {/* ════════════════════════════════════════════════════════════════════
-          7. FAQ (FREQUENTLY ASKED QUESTIONS)
+          7. FAQ — CLEAN SERVICES-STYLE BORDERED DISCLOSURES
       ════════════════════════════════════════════════════════════════════ */}
       <section
-        className="py-16 sm:py-24 lg:py-32 bg-forge-canvas border-t border-forge-border relative overflow-hidden min-h-0 lg:min-h-[880px]"
+        className="w-full py-16 sm:py-20 lg:py-28 bg-white border-t border-forge-border"
         id="faq"
         aria-labelledby="faq-heading"
       >
-        <div
-          className="absolute inset-0 pointer-events-none select-none z-0 overflow-hidden"
-          aria-hidden="true"
-        >
-          <ResponsiveImage
-            desktopSrc="/assets/home/07-faq.webp"
-            mobileSrc="/assets/home/07-faq-mobile.webp"
-            alt=""
-            className="w-full h-full object-cover object-right mix-blend-multiply opacity-100"
-            loading="lazy"
-            decoding="async"
-          />
-        </div>
+        <div className="container-standard">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
+            <Reveal className="lg:col-span-5">
+              <SectionEyebrow tone="blue">FREQUENTLY ASKED QUESTIONS</SectionEyebrow>
+              <h2
+                id="faq-heading"
+                className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-bold text-forge-ink leading-[1.1] tracking-[-0.03em] mb-4 text-balance"
+              >
+                You have questions.{' '}
+                <span className="text-forge-blue">We have answers.</span>
+              </h2>
+              <p className="text-base text-forge-secondary leading-relaxed mb-7">
+                Here are some of the most common questions we get from founders and business owners.
+              </p>
 
-        <div className="container-standard relative z-10 w-full mb-auto">
-          <Reveal>
-            <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6 mb-12">
-              <div className="bg-white/75 backdrop-blur-[3px] rounded-2xl p-5 sm:p-7 border border-white/60">
-                <SectionEyebrow>FREQUENTLY ASKED QUESTIONS</SectionEyebrow>
-                <h2
-                  id="faq-heading"
-                  className="font-display text-4xl sm:text-5xl lg:text-[56px] font-bold tracking-[-0.03em] text-forge-ink leading-[1.1] mb-4"
-                >
-                  You have questions.{' '}
-                  <br />
-                  <span className="text-forge-blue">We have answers.</span>
-                </h2>
-                <p className="text-base sm:text-lg text-forge-secondary max-w-xl">
-                  Here are some of the most common questions we get from founders and business owners.
+              <div className="pt-6 border-t border-forge-border mb-7">
+                <blockquote className="font-display font-medium text-lg sm:text-xl text-forge-ink leading-snug mb-2">
+                  &ldquo;A clear process leads to a better experience for everyone.&rdquo;
+                </blockquote>
+                <p className="font-mono text-[11px] font-bold uppercase tracking-widest text-forge-muted">
+                  — Fortex Forge
                 </p>
               </div>
 
-              <div className="hidden lg:flex items-center gap-2 text-[10px] uppercase tracking-widest text-forge-subtle font-bold pt-2">
-                <span className="w-[2px] h-3 bg-forge-border" aria-hidden="true" />
-                <span>CLEAR ANSWERS. CONFIDENT DECISIONS.</span>
-              </div>
-            </div>
-          </Reveal>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-            <Reveal className="lg:col-span-7">
-              <FAQList faqs={homeFaqs} variant="cards" numbered />
+              <ButtonLink to="/contact" variant="inverse" size="md">
+                Still Have a Question? <span aria-hidden="true">↗</span>
+              </ButtonLink>
             </Reveal>
 
-            <Reveal delay={100} className="lg:col-span-5 flex flex-col justify-between pt-6 lg:pt-12 lg:pl-6">
-              <div className="max-w-sm mb-12 bg-white/75 backdrop-blur-[3px] rounded-2xl p-5 sm:p-6 border border-white/60">
-                <div className="w-[2px] h-6 bg-forge-blue mb-4" aria-hidden="true" />
-                <blockquote className="font-display font-medium text-2xl sm:text-3xl text-forge-ink leading-snug mb-4">
-                  "A clear process leads to a better experience for everyone."
-                </blockquote>
-                <p className="text-xs font-bold uppercase tracking-widest text-forge-subtle">
-                  — FORTEX FORGE
-                </p>
-              </div>
-
-              <div className="pt-4 lg:pt-16">
-                <ButtonLink to="/contact" variant="primary" size="lg">
-                  Still Have a Question? <span aria-hidden="true">↗</span>
-                </ButtonLink>
-              </div>
+            <Reveal delay={80} className="lg:col-span-7">
+              <FAQList faqs={homeFaqs} variant="bordered" />
             </Reveal>
           </div>
         </div>
       </section>
 
       {/* ════════════════════════════════════════════════════════════════════
-          8. FINAL CTA (READY TO BUILD)
+          8. FINAL CTA (READY TO BUILD) — CLEAN CENTERED DECISION SECTION
       ════════════════════════════════════════════════════════════════════ */}
       <section
-        className="relative py-20 sm:py-28 lg:py-32 border-t border-[#D6E1EF] overflow-hidden"
+        className="relative py-16 sm:py-24 lg:py-28 border-t border-[#D6E1EF] overflow-hidden"
         style={{
           background:
             'linear-gradient(180deg, #D8E4EC 0%, #E1EBF2 42%, #EEF2F6 78%, #E7ECF2 100%)',
@@ -447,73 +417,66 @@ export default function HomePage() {
           className="pointer-events-none absolute inset-0 z-0"
           style={{
             background:
-              'radial-gradient(ellipse 65% 60% at 82% 50%, rgba(21, 87, 255, 0.06) 0%, transparent 72%)',
+              'radial-gradient(ellipse 65% 60% at 50% 42%, rgba(21, 87, 255, 0.06) 0%, transparent 72%)',
           }}
           aria-hidden="true"
         />
 
         <div className="container-standard relative z-10 w-full">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 xl:gap-16 items-center">
-            <div className="lg:col-span-6">
-              <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
-                <SectionEyebrow className="mb-0">READY TO BUILD</SectionEyebrow>
-                <span className="hidden sm:inline text-[11px] font-mono uppercase tracking-widest text-forge-muted font-semibold">
-                  Better Brands · Brighter Opportunities
+          <div className="max-w-3xl mx-auto text-center">
+            <div className="flex flex-col items-center gap-2 mb-5">
+              <SectionEyebrow center className="mb-0">READY TO BUILD</SectionEyebrow>
+              <span className="text-[11px] font-mono uppercase tracking-widest text-forge-muted font-semibold">
+                Better Brands · Brighter Opportunities
+              </span>
+            </div>
+
+            <h2
+              id="final-cta-heading"
+              className="font-display text-3xl sm:text-5xl lg:text-[52px] font-bold tracking-[-0.035em] text-forge-ink leading-[1.08] mb-5 text-balance"
+            >
+              Clarity isn&apos;t a luxury.{' '}
+              <span className="text-forge-blue">It&apos;s a growth tool.</span>
+            </h2>
+
+            <p className="text-base sm:text-lg text-forge-secondary leading-relaxed max-w-xl mx-auto mb-8">
+              Let&apos;s build a brand that attracts the right clients, builds trust and creates real opportunities for your business.
+            </p>
+
+            <div className="flex flex-wrap items-center justify-center gap-3.5 sm:gap-4 mb-10">
+              <ButtonLink to="/contact" variant="primary" size="lg">
+                Let&apos;s Talk <span aria-hidden="true">↗</span>
+              </ButtonLink>
+              <ButtonLink to="/work" variant="ghost" size="lg" className="bg-white/90 backdrop-blur-sm">
+                View Our Work
+              </ButtonLink>
+            </div>
+
+            <div className="pt-7 border-t border-[#CFDCEB] flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
+              <div className="flex items-center gap-2 shrink-0">
+                <ForgeIcon name="users" className="w-4 h-4 text-forge-blue shrink-0" />
+                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.05em] text-forge-ink whitespace-nowrap">
+                  Strategy-Led Approach
                 </span>
               </div>
 
-              <h2
-                id="final-cta-heading"
-                className="font-display text-4xl sm:text-5xl lg:text-[54px] font-bold tracking-[-0.035em] text-forge-ink leading-[1.07] mb-6"
-              >
-                Clarity isn&apos;t a luxury.{' '}
-                <br />
-                <span className="text-forge-blue">It&apos;s a growth tool.</span>
-              </h2>
+              <div className="hidden sm:block w-px h-4 bg-[#CFDCEB] shrink-0" aria-hidden="true" />
 
-              <p className="text-base sm:text-lg text-forge-secondary leading-relaxed max-w-xl mb-9">
-                Let&apos;s build a brand that attracts the right clients, builds trust and creates real opportunities for your business.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-4 mb-10 sm:mb-12">
-                <ButtonLink to="/contact" variant="primary" size="lg">
-                  Let&apos;s Talk <span aria-hidden="true">↗</span>
-                </ButtonLink>
-                <ButtonLink to="/work" variant="ghost" size="lg" className="bg-white/90 backdrop-blur-sm">
-                  View Our Work
-                </ButtonLink>
+              <div className="flex items-center gap-2 shrink-0">
+                <ForgeIcon name="shield" className="w-4 h-4 text-forge-blue shrink-0" />
+                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.05em] text-forge-ink whitespace-nowrap">
+                  Proven Results
+                </span>
               </div>
 
-              <div className="pt-7 border-t border-[#CFDCEB] flex flex-wrap sm:flex-nowrap items-center gap-x-4 xl:gap-x-5 gap-y-3">
-                <div className="flex items-center gap-2 shrink-0">
-                  <ForgeIcon name="users" className="w-4 h-4 text-forge-ink/80 shrink-0" />
-                  <span className="text-[10px] xl:text-[11px] font-bold uppercase tracking-[0.05em] text-forge-ink whitespace-nowrap">
-                    Strategy-Led Approach
-                  </span>
-                </div>
+              <div className="hidden sm:block w-px h-4 bg-[#CFDCEB] shrink-0" aria-hidden="true" />
 
-                <div className="hidden sm:block w-px h-4 bg-[#CFDCEB] shrink-0" aria-hidden="true" />
-
-                <div className="flex items-center gap-2 shrink-0">
-                  <ForgeIcon name="shield" className="w-4 h-4 text-forge-ink/80 shrink-0" />
-                  <span className="text-[10px] xl:text-[11px] font-bold uppercase tracking-[0.05em] text-forge-ink whitespace-nowrap">
-                    Proven Results
-                  </span>
-                </div>
-
-                <div className="hidden sm:block w-px h-4 bg-[#CFDCEB] shrink-0" aria-hidden="true" />
-
-                <div className="flex items-center gap-2 shrink-0">
-                  <ForgeIcon name="chart" className="w-4 h-4 text-forge-ink/80 shrink-0" />
-                  <span className="text-[10px] xl:text-[11px] font-bold uppercase tracking-[0.05em] text-forge-ink whitespace-nowrap">
-                    A Partner In Your Growth
-                  </span>
-                </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <ForgeIcon name="chart" className="w-4 h-4 text-forge-blue shrink-0" />
+                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.05em] text-forge-ink whitespace-nowrap">
+                  A Partner In Your Growth
+                </span>
               </div>
-            </div>
-
-            <div className="lg:col-span-6">
-              <FinalCtaShowcase />
             </div>
           </div>
         </div>

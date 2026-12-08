@@ -26,6 +26,9 @@ export default function ServiceDeepDive({
   reverse = false,
   tone = 'white',
 }: ServiceDeepDiveProps) {
+  const featuredReview =
+    GOOGLE_REVIEWS.find((r) => r.id === 'sanusi-taofeek') ?? GOOGLE_REVIEWS[0]
+
   return (
     <section
       id={service.anchor}
@@ -147,10 +150,10 @@ export default function ServiceDeepDive({
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                 <div className="max-w-2xl">
                   <p className="text-xs sm:text-sm italic text-forge-ink leading-relaxed">
-                    “{GOOGLE_REVIEWS[2].quote}”
+                    “{featuredReview.quote}”
                   </p>
                   <p className="text-xs text-forge-muted font-semibold mt-1.5">
-                    {GOOGLE_REVIEWS[2].author} · 5.0★ {GOOGLE_REVIEWS[2].source} — {GOOGLE_REVIEWS[2].service}
+                    {featuredReview.author} · {featuredReview.role} · 5.0★ {featuredReview.source}
                   </p>
                 </div>
                 <div className="flex flex-col sm:flex-row sm:items-center gap-4 shrink-0">

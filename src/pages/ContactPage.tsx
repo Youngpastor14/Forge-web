@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef, type FormEvent } from 'react'
 import { useFormspree } from '@/hooks/useFormspree'
 import SectionEyebrow from '@/components/ui/SectionEyebrow'
-import FinalCtaShowcase from '@/components/ui/FinalCtaShowcase'
 import Reveal from '@/components/ui/Reveal'
 import { Button, ButtonAnchor } from '@/components/ui/Button'
 import { ForgeIcon } from '@/components/ui/Icons'
@@ -13,7 +12,7 @@ import { CONTACT_EMAIL, DELIVERY_TIMELINE } from '@/data/brand'
 //   2. What Happens Next — Hairline 5-step roadmap + single Studio Assurance bar
 //   3. Project Diagnostic— 12-col sticky editorial workbench + 3-step Formspree brief
 //   4. Direct Channels   — Email (with copy), WhatsApp & LinkedIn channel cards
-//   5. Closing Decision  — Blended sky-slate FinalCtaShowcase + direct conversion CTAs
+//   5. Closing Decision  — Clean centered editorial closing CTA band
 // ─────────────────────────────────────────────────────────────────────────────
 
 const CONTACT_TICKER_ITEMS = [
@@ -337,7 +336,7 @@ export default function ContactPage() {
           01: HERO — ORIGINAL SUNLIT STUDIO SCENE + OBSIDIAN MARQUEE TICKER
       ════════════════════════════════════════════════════════════════════ */}
       <section
-        className="relative min-h-[720px] sm:min-h-[780px] lg:min-h-[700px] xl:min-h-[760px] 2xl:min-h-[820px] flex flex-col justify-between border-b border-forge-border overflow-hidden bg-white"
+        className="relative min-h-[560px] h-[calc(100svh-64px)] sm:h-[calc(100svh-72px)] max-h-[760px] lg:max-h-[800px] flex flex-col justify-between border-b border-forge-border overflow-hidden bg-white"
         aria-labelledby="contact-hero-heading"
       >
         <div
@@ -347,7 +346,7 @@ export default function ContactPage() {
           <img
             src="/assets/contact/01-hero-mobile.webp"
             alt=""
-            className="lg:hidden w-full h-full object-cover object-bottom"
+            className="lg:hidden w-full h-full object-cover object-[50%_78%]"
             fetchPriority="high"
             loading="eager"
             decoding="async"
@@ -355,7 +354,7 @@ export default function ContactPage() {
           <img
             src="/assets/contact/01-hero.webp"
             alt=""
-            className="hidden lg:block w-full h-full object-cover object-center"
+            className="hidden lg:block w-full h-full object-cover object-[center_64%]"
             fetchPriority="high"
             loading="eager"
             decoding="async"
@@ -365,7 +364,7 @@ export default function ContactPage() {
             className="lg:hidden absolute inset-0"
             style={{
               background:
-                'linear-gradient(180deg, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.72) 28%, rgba(255,255,255,0) 45%)',
+                'linear-gradient(180deg, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.72) 28%, rgba(255,255,255,0.08) 45%, transparent 62%)',
             }}
           />
           {/* Desktop upper-left window scrim protecting wall art, books & mug */}
@@ -373,28 +372,28 @@ export default function ContactPage() {
             className="hidden lg:block absolute inset-0"
             style={{
               background:
-                'radial-gradient(ellipse 46% 62% at 18% 30%, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.68) 54%, rgba(255,255,255,0) 100%)',
+                'radial-gradient(ellipse 46% 58% at 18% 30%, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.62) 54%, rgba(255,255,255,0) 100%)',
             }}
           />
         </div>
 
-        <div className="container-standard relative z-10 w-full flex-1 flex flex-col justify-start items-center lg:items-start text-center lg:text-left pt-8 sm:pt-11 lg:pt-12 xl:pt-14 pb-[22rem] sm:pb-[25rem] lg:pb-36">
+        <div className="container-standard relative z-10 w-full flex-1 flex flex-col justify-start items-center lg:items-start text-center lg:text-left pt-5 sm:pt-7 lg:pt-10 xl:pt-12 pb-4 sm:pb-6 lg:pb-8">
           <div className="max-w-md lg:max-w-[435px] xl:max-w-[465px] w-full flex flex-col items-center lg:items-start">
             <div className="hero-enter-1">
-              <SectionEyebrow tone="blue" center className="lg:justify-start lg:text-left mb-2.5 sm:mb-3">
+              <SectionEyebrow tone="blue" center className="lg:justify-start lg:text-left mb-2 sm:mb-2.5">
                 LET&apos;S TALK
               </SectionEyebrow>
             </div>
 
             <h1
               id="contact-hero-heading"
-              className="hero-enter-2 font-display text-[2rem] sm:text-5xl lg:text-[3rem] xl:text-[3.35rem] font-bold tracking-[-0.03em] text-forge-ink leading-[1.07] mb-3.5 sm:mb-4 text-balance"
+              className="hero-enter-2 font-display text-[1.75rem] sm:text-4xl lg:text-[2.85rem] xl:text-[3.2rem] font-bold tracking-[-0.03em] text-forge-ink leading-[1.08] mb-2.5 sm:mb-3.5 text-balance"
             >
               Good ideas deserve a{' '}
               <span className="text-forge-blue">conversation.</span>
             </h1>
 
-            <p className="hero-enter-3 text-[13.5px] sm:text-base lg:text-[17px] text-forge-secondary max-w-[335px] sm:max-w-md lg:max-w-[405px] mb-5 sm:mb-7 leading-relaxed">
+            <p className="hero-enter-3 text-[13.5px] sm:text-[15px] lg:text-[16px] text-forge-secondary max-w-[330px] sm:max-w-md lg:max-w-[405px] mb-3.5 sm:mb-5 leading-relaxed">
               Whether you are launching something new, rebranding for scale, or exploring next steps—share a brief and let&apos;s chart the clearest path forward.
             </p>
 
@@ -403,7 +402,7 @@ export default function ContactPage() {
                 variant="primary"
                 size="md"
                 onClick={scrollToDiagnostic}
-                className="px-4 py-2.5 text-xs sm:text-sm sm:px-6 sm:py-3.5 whitespace-nowrap"
+                className="px-4 py-2 text-xs sm:text-sm sm:px-6 sm:py-3 whitespace-nowrap"
               >
                 Start a Project <span aria-hidden="true">↓</span>
               </Button>
@@ -411,7 +410,7 @@ export default function ContactPage() {
                 href="#channels"
                 variant="ghost"
                 size="md"
-                className="bg-white/95 backdrop-blur-sm px-4 py-2.5 text-xs sm:text-sm sm:px-6 sm:py-3.5 whitespace-nowrap"
+                className="bg-white/95 backdrop-blur-sm px-4 py-2 text-xs sm:text-sm sm:px-6 sm:py-3 whitespace-nowrap"
               >
                 Direct Channels
               </ButtonAnchor>
@@ -421,7 +420,7 @@ export default function ContactPage() {
 
         {/* High-Contrast Anchored Obsidian Marquee */}
         <div
-          className="relative z-10 w-full bg-forge-ink text-white border-t border-white/10 py-3.5 overflow-hidden select-none"
+          className="relative z-10 w-full bg-forge-ink text-white border-t border-white/10 py-3 sm:py-3.5 overflow-hidden select-none"
           aria-hidden="true"
         >
           <div className="flex w-max animate-marquee-ltr">
@@ -1236,64 +1235,58 @@ export default function ContactPage() {
       </section>
 
       {/* ════════════════════════════════════════════════════════════════════
-          05: CLOSING DECISION — OFFICIAL MONUMENT SHOWCASE
+          05: CLOSING DECISION — CLEAN CENTERED CLOSING SECTION
       ════════════════════════════════════════════════════════════════════ */}
       <section
-        className="relative overflow-hidden bg-[#E6EDF4] py-20 lg:py-24"
+        className="relative overflow-hidden bg-[#E6EDF4] py-16 sm:py-24 border-t border-[#D6E1EF]"
         aria-labelledby="closing-thought-heading"
       >
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              'radial-gradient(circle at 75% 48%, rgba(21,87,255,0.08) 0%, rgba(255,255,255,0.4) 45%, transparent 72%)',
+              'radial-gradient(circle at 50% 45%, rgba(21,87,255,0.08) 0%, rgba(255,255,255,0.4) 48%, transparent 74%)',
           }}
           aria-hidden="true"
         />
 
         <div className="container-standard relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-            <div className="lg:col-span-6 space-y-6">
-              <Reveal>
-                <SectionEyebrow tone="blue">FINAL THOUGHT</SectionEyebrow>
-              </Reveal>
+          <div className="max-w-3xl mx-auto text-center space-y-6">
+            <Reveal>
+              <SectionEyebrow center tone="blue">FINAL THOUGHT</SectionEyebrow>
+            </Reveal>
 
-              <Reveal delay={60}>
-                <h2
-                  id="closing-thought-heading"
-                  className="font-display text-3xl sm:text-4xl lg:text-[2.85rem] font-bold tracking-[-0.025em] text-forge-ink leading-[1.1]"
+            <Reveal delay={60}>
+              <h2
+                id="closing-thought-heading"
+                className="font-display text-3xl sm:text-4xl lg:text-[2.95rem] font-bold tracking-[-0.025em] text-forge-ink leading-[1.1] text-balance"
+              >
+                If you&apos;re still reading this, you know your brand is{' '}
+                <span className="text-forge-blue">costing you deals.</span>
+              </h2>
+            </Reveal>
+
+            <Reveal delay={100}>
+              <p className="text-base sm:text-lg text-forge-secondary leading-relaxed max-w-xl mx-auto">
+                The only question is how much longer you let unclear positioning hold back capable work. Start with a 3-minute diagnostic brief today.
+              </p>
+            </Reveal>
+
+            <Reveal delay={140}>
+              <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
+                <Button variant="primary" size="lg" onClick={scrollToDiagnostic}>
+                  Start Your Project <span aria-hidden="true">↑</span>
+                </Button>
+                <ButtonAnchor
+                  href={`mailto:${CONTACT_EMAIL}`}
+                  variant="ghost"
+                  size="lg"
+                  className="bg-white/90"
                 >
-                  If you&apos;re still reading this, you know your brand is{' '}
-                  <span className="text-forge-blue">costing you deals.</span>
-                </h2>
-              </Reveal>
-
-              <Reveal delay={100}>
-                <p className="text-base sm:text-lg text-forge-secondary leading-relaxed max-w-lg">
-                  The only question is how much longer you let unclear positioning hold back capable work. Start with a 3-minute diagnostic brief today.
-                </p>
-              </Reveal>
-
-              <Reveal delay={140}>
-                <div className="flex flex-wrap items-center gap-3.5 pt-2">
-                  <Button variant="primary" size="lg" onClick={scrollToDiagnostic}>
-                    Start Your Project <span aria-hidden="true">↑</span>
-                  </Button>
-                  <ButtonAnchor
-                    href={`mailto:${CONTACT_EMAIL}`}
-                    variant="ghost"
-                    size="lg"
-                    className="bg-white/90"
-                  >
-                    Email Us Directly
-                  </ButtonAnchor>
-                </div>
-              </Reveal>
-            </div>
-
-            <div className="lg:col-span-6">
-              <FinalCtaShowcase />
-            </div>
+                  Email Us Directly
+                </ButtonAnchor>
+              </div>
+            </Reveal>
           </div>
         </div>
       </section>

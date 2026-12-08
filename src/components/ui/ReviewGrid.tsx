@@ -1,4 +1,4 @@
-import { useRef, useState, useSyncExternalStore, type KeyboardEvent, type TouchEvent } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type TouchEvent } from 'react'
 import { GOOGLE_REVIEWS } from '@/data/brand'
 import Reveal from './Reveal'
 
@@ -33,12 +33,28 @@ export default function ReviewGrid({ className = '', showHeader = true }: Review
   )
 
   const [rawIndex, setRawIndex] = useState(0)
+  const [isPaused, setIsPaused] = useState(false)
   const touchStartX = useRef<number | null>(null)
 
   const total = GOOGLE_REVIEWS.length
   const visibleCount = isDesktop ? 2 : 1
   const maxIndex = Math.max(0, total - visibleCount)
   const currentIndex = Math.min(rawIndex, maxIndex)
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    if (reduced || isPaused || maxIndex <= 0) return
+
+    const timer = window.setTimeout(() => {
+      setRawIndex((prev) => {
+        const clamped = Math.min(prev, maxIndex)
+        return clamped >= maxIndex ? 0 : clamped + 1
+      })
+    }, 5200)
+
+    return () => window.clearTimeout(timer)
+  }, [rawIndex, isPaused, maxIndex])
 
   const goPrev = () => {
     setRawIndex((prev) => {
@@ -65,10 +81,12 @@ export default function ReviewGrid({ className = '', showHeader = true }: Review
   }
 
   const handleTouchStart = (e: TouchEvent<HTMLDivElement>) => {
+    setIsPaused(true)
     touchStartX.current = e.touches[0]?.clientX ?? null
   }
 
   const handleTouchEnd = (e: TouchEvent<HTMLDivElement>) => {
+    setIsPaused(false)
     if (touchStartX.current === null) return
     const endX = e.changedTouches[0]?.clientX ?? touchStartX.current
     const delta = touchStartX.current - endX
@@ -86,6 +104,14 @@ export default function ReviewGrid({ className = '', showHeader = true }: Review
     <div
       className={['text-left focus:outline-none', className].filter(Boolean).join(' ')}
       onKeyDown={handleKeyDown}
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      onFocusCapture={() => setIsPaused(true)}
+      onBlurCapture={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) {
+          setIsPaused(false)
+        }
+      }}
       tabIndex={0}
       role="region"
       aria-roledescription="carousel"
@@ -189,11 +215,16 @@ export default function ReviewGrid({ className = '', showHeader = true }: Review
                     “{review.quote}”
                   </blockquote>
                 </div>
-                <figcaption className="pt-4 border-t border-forge-border/80 flex items-center justify-between gap-3">
-                  <span className="font-display font-bold text-sm text-forge-ink">
-                    {review.author}
-                  </span>
-                  <span className="font-mono text-[11px] text-forge-muted">
+                <figcaption className="pt-4 border-t border-forge-border/80 flex flex-wrap items-end justify-between gap-2.5">
+                  <div>
+                    <span className="font-display font-bold text-sm text-forge-ink block leading-snug">
+                      {review.author}
+                    </span>
+                    <span className="text-xs text-forge-muted font-medium block mt-0.5">
+                      {review.role}
+                    </span>
+                  </div>
+                  <span className="font-mono text-[11px] text-forge-muted shrink-0">
                     {review.service}
                   </span>
                 </figcaption>

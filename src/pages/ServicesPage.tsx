@@ -5,7 +5,6 @@ import FAQList from '@/components/ui/FAQList'
 import ClientRosterStrip from '@/components/ui/ClientRosterStrip'
 import Reveal from '@/components/ui/Reveal'
 import MobileServiceStage from '@/components/ui/MobileServiceStage'
-import FinalCtaShowcase from '@/components/ui/FinalCtaShowcase'
 import { ButtonLink, ButtonAnchor } from '@/components/ui/Button'
 import { ForgeIcon, type IconName } from '@/components/ui/Icons'
 import { SERVICE_DISCIPLINES } from '@/data/services'
@@ -13,11 +12,11 @@ import { servicesFaqs } from '@/data/faqs'
 
 // ─── ServicesPage ──────────────────────────────────────────────────────────────
 // Unified Apple-grade editorial architecture matching HomePage & AboutPage:
-//   1. Hero              — Sunlit office setup + high-contrast left-to-right ticker
+//   1. Hero              — Single-viewport sunlit studio office + left-to-right ticker
 //   2. The Real Problem  — Paired comparison showcase card + interactive pipeline
 //   3. Services Overview — Linked overview cards (opening /services/:slug) + triage bar
 //   4. FAQ               — 12-col split with bordered interactive disclosures
-//   5. Closing CTA       — Blended obsidian FinalCtaShowcase monument + ClientRosterStrip
+//   5. Closing CTA       — Clean centered closing decision band + ClientRosterStrip
 // ─────────────────────────────────────────────────────────────────────────────
 
 const HERO_TICKER_ITEMS = [
@@ -68,14 +67,14 @@ export default function ServicesPage() {
   return (
     <>
       {/* ════════════════════════════════════════════════════════════════════
-          1. HERO — SUNLIT STUDIO OFFICE SETUP (MOBILE + DESKTOP)
+          1. HERO — SUNLIT STUDIO OFFICE SETUP FITTING ABOVE THE FOLD
       ════════════════════════════════════════════════════════════════════ */}
       <section
-        className="relative min-h-[660px] sm:min-h-[760px] lg:min-h-[88vh] pt-10 sm:pt-14 lg:pt-24 flex flex-col justify-between border-b border-forge-border overflow-hidden bg-white"
+        className="relative min-h-[560px] h-[calc(100svh-64px)] sm:h-[calc(100svh-72px)] max-h-[760px] lg:max-h-[800px] pt-5 sm:pt-7 lg:pt-10 flex flex-col justify-between border-b border-forge-border overflow-hidden bg-white"
         id="hero"
         aria-labelledby="services-hero-heading"
       >
-        {/* Full-Bleed Sunlit Studio Office Background (Desktop + Mobile) */}
+        {/* Full-Bleed Sunlit Studio Office Background shifted slightly upward for clean framing */}
         <div
           className="absolute inset-0 pointer-events-none select-none z-0"
           aria-hidden="true"
@@ -84,7 +83,7 @@ export default function ServicesPage() {
             desktopSrc="/assets/services/01-hero.webp"
             mobileSrc="/assets/services/01-hero-mobile.webp"
             alt=""
-            className="w-full h-full object-cover object-bottom lg:object-center opacity-100"
+            className="w-full h-full object-cover object-[50%_76%] lg:object-[center_64%] opacity-100"
             fetchPriority="high"
             loading="eager"
           />
@@ -92,46 +91,51 @@ export default function ServicesPage() {
             className="lg:hidden absolute inset-0"
             style={{
               background:
-                'linear-gradient(180deg, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.74) 34%, rgba(255,255,255,0.14) 58%, transparent 80%)',
+                'linear-gradient(180deg, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.72) 32%, rgba(255,255,255,0.12) 52%, transparent 72%)',
             }}
           />
           <div
             className="hidden lg:block absolute inset-0"
             style={{
               background:
-                'radial-gradient(ellipse 56% 52% at 50% 34%, rgba(255,255,255,0.88) 0%, rgba(255,255,255,0.52) 60%, rgba(255,255,255,0.12) 100%)',
+                'radial-gradient(ellipse 56% 52% at 50% 30%, rgba(255,255,255,0.88) 0%, rgba(255,255,255,0.52) 58%, rgba(255,255,255,0.1) 100%)',
             }}
           />
         </div>
 
-        <div className="container-standard relative z-10 w-full flex-1 flex flex-col justify-start lg:justify-center items-center text-center pb-64 sm:pb-72 md:pb-80 lg:pb-28">
+        <div className="container-standard relative z-10 w-full flex-1 flex flex-col justify-start items-center text-center pb-4 sm:pb-6 lg:pb-8">
           <div className="max-w-2xl w-full flex flex-col items-center">
             <div className="hero-enter-1">
-              <SectionEyebrow center>OUR SERVICES</SectionEyebrow>
+              <SectionEyebrow center className="mb-2 sm:mb-2.5">OUR SERVICES</SectionEyebrow>
             </div>
 
             <h1
               id="services-hero-heading"
-              className="hero-enter-2 font-display text-[2.2rem] sm:text-5xl lg:text-[3.5rem] font-bold tracking-[-0.03em] text-forge-ink leading-[1.07] mb-4 sm:mb-6 text-balance"
+              className="hero-enter-2 font-display text-[1.75rem] sm:text-5xl lg:text-[3.2rem] font-bold tracking-[-0.03em] text-forge-ink leading-[1.07] mb-2.5 sm:mb-4 text-balance"
             >
               From clarity to clients.{' '}
               <br className="hidden sm:inline" />
               <span className="text-forge-blue">That&apos;s the work.</span>
             </h1>
 
-            <p className="hero-enter-3 text-sm sm:text-lg text-forge-secondary max-w-xl mb-6 sm:mb-8 leading-relaxed">
+            <p className="hero-enter-3 text-[13.5px] sm:text-[15.5px] lg:text-lg text-forge-secondary max-w-xl mb-4 sm:mb-6 leading-relaxed">
               Strategy, design and technology to help you build a brand that stands out, commands trust and drives measurable growth.
             </p>
 
-            <div className="hero-enter-4 flex flex-wrap items-center justify-center gap-3.5 sm:gap-4">
-              <ButtonAnchor href="#services-overview" variant="primary" size="lg">
+            <div className="hero-enter-4 flex flex-nowrap items-center justify-center gap-2.5 sm:gap-3.5">
+              <ButtonAnchor
+                href="#services-overview"
+                variant="primary"
+                size="md"
+                className="px-4 py-2 text-xs sm:text-sm sm:px-6 sm:py-3 whitespace-nowrap"
+              >
                 Explore Our Services <span aria-hidden="true">↓</span>
               </ButtonAnchor>
               <ButtonLink
                 to="/contact"
                 variant="ghost"
-                size="lg"
-                className="bg-white/90 backdrop-blur-sm"
+                size="md"
+                className="bg-white/95 backdrop-blur-sm px-4 py-2 text-xs sm:text-sm sm:px-6 sm:py-3 whitespace-nowrap"
               >
                 Talk to Us <span aria-hidden="true" className="text-xs font-mono">↗</span>
               </ButtonLink>
@@ -490,10 +494,10 @@ export default function ServicesPage() {
       </section>
 
       {/* ════════════════════════════════════════════════════════════════════
-          5. CLOSING CTA — UNIFIED MONUMENT SHOWCASE
+          5. CLOSING CTA — CLEAN CENTERED DECISION SECTION
       ════════════════════════════════════════════════════════════════════ */}
       <section
-        className="relative py-20 sm:py-28 lg:py-32 border-t border-[#D6E1EF] overflow-hidden"
+        className="relative py-16 sm:py-24 lg:py-28 border-t border-[#D6E1EF] overflow-hidden"
         style={{
           background:
             'linear-gradient(180deg, #D8E4EC 0%, #E1EBF2 42%, #EEF2F6 78%, #E7ECF2 100%)',
@@ -505,84 +509,78 @@ export default function ServicesPage() {
           className="pointer-events-none absolute inset-0 z-0"
           style={{
             background:
-              'radial-gradient(ellipse 65% 60% at 82% 50%, rgba(21, 87, 255, 0.06) 0%, transparent 72%)',
+              'radial-gradient(ellipse 65% 60% at 50% 42%, rgba(21, 87, 255, 0.06) 0%, transparent 72%)',
           }}
           aria-hidden="true"
         />
 
         <div className="container-standard relative z-10 w-full">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 xl:gap-16 items-center">
-            <div className="lg:col-span-6">
-              <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
-                <SectionEyebrow className="mb-0">LET&apos;S BUILD TOGETHER</SectionEyebrow>
-                <span className="hidden sm:inline text-[11px] font-mono uppercase tracking-widest text-forge-muted font-semibold">
-                  For Brands That Mean More
+          <div className="max-w-3xl mx-auto text-center">
+            <div className="flex flex-col items-center gap-2 mb-5">
+              <SectionEyebrow center className="mb-0">LET&apos;S BUILD TOGETHER</SectionEyebrow>
+              <span className="text-[11px] font-mono uppercase tracking-widest text-forge-muted font-semibold">
+                For Brands That Mean More
+              </span>
+            </div>
+
+            <h2
+              id="services-cta-heading"
+              className="font-display text-3xl sm:text-5xl lg:text-[52px] font-bold tracking-[-0.035em] text-forge-ink leading-[1.08] mb-5 text-balance"
+            >
+              Ready to build a brand that{' '}
+              <span className="text-forge-blue">moves your business?</span>
+            </h2>
+
+            <p className="text-base sm:text-lg text-forge-secondary leading-relaxed max-w-xl mx-auto mb-8">
+              Whether you need strategy, a standout identity, a high-converting website or the complete package, we&apos;re here to help you build with clarity and confidence.
+            </p>
+
+            <div className="flex flex-wrap items-center justify-center gap-3.5 sm:gap-4 mb-10">
+              <ButtonLink to="/contact" variant="primary" size="lg">
+                Start a Project <span aria-hidden="true">↗</span>
+              </ButtonLink>
+              <ButtonLink
+                to="/work"
+                variant="ghost"
+                size="lg"
+                className="bg-white/90 backdrop-blur-sm"
+              >
+                View Our Work
+              </ButtonLink>
+            </div>
+
+            {/* Single-Line Hairline Trust Pillars */}
+            <div className="pt-7 border-t border-[#CFDCEB] flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
+              <div className="flex items-center gap-2 shrink-0">
+                <ForgeIcon name="zap" className="w-4 h-4 text-forge-blue shrink-0" />
+                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.05em] text-forge-ink whitespace-nowrap">
+                  24-Hour Response
                 </span>
               </div>
 
-              <h2
-                id="services-cta-heading"
-                className="font-display text-4xl sm:text-5xl lg:text-[52px] font-bold tracking-[-0.035em] text-forge-ink leading-[1.07] mb-6 text-balance"
-              >
-                Ready to build a brand that{' '}
-                <span className="text-forge-blue">moves your business?</span>
-              </h2>
+              <div className="hidden sm:block w-px h-4 bg-[#CFDCEB] shrink-0" aria-hidden="true" />
 
-              <p className="text-base sm:text-lg text-forge-secondary leading-relaxed max-w-xl mb-9">
-                Whether you need strategy, a standout identity, a high-converting website or the complete package, we&apos;re here to help you build with clarity and confidence.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-4 mb-10 sm:mb-12">
-                <ButtonLink to="/contact" variant="primary" size="lg">
-                  Start a Project <span aria-hidden="true">↗</span>
-                </ButtonLink>
-                <ButtonLink
-                  to="/work"
-                  variant="ghost"
-                  size="lg"
-                  className="bg-white/90 backdrop-blur-sm"
-                >
-                  View Our Work
-                </ButtonLink>
+              <div className="flex items-center gap-2 shrink-0">
+                <ForgeIcon name="shield" className="w-4 h-4 text-forge-blue shrink-0" />
+                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.05em] text-forge-ink whitespace-nowrap">
+                  Clear Scope
+                </span>
               </div>
 
-              {/* Single-Line Hairline Trust Pillars */}
-              <div className="pt-7 border-t border-[#CFDCEB] flex flex-wrap sm:flex-nowrap items-center gap-x-4 xl:gap-x-5 gap-y-3">
-                <div className="flex items-center gap-2 shrink-0">
-                  <ForgeIcon name="zap" className="w-4 h-4 text-forge-blue shrink-0" />
-                  <span className="text-[10px] xl:text-[11px] font-bold uppercase tracking-[0.05em] text-forge-ink whitespace-nowrap">
-                    24-Hour Response
-                  </span>
-                </div>
+              <div className="hidden sm:block w-px h-4 bg-[#CFDCEB] shrink-0" aria-hidden="true" />
 
-                <div className="hidden sm:block w-px h-4 bg-[#CFDCEB] shrink-0" aria-hidden="true" />
-
-                <div className="flex items-center gap-2 shrink-0">
-                  <ForgeIcon name="shield" className="w-4 h-4 text-forge-blue shrink-0" />
-                  <span className="text-[10px] xl:text-[11px] font-bold uppercase tracking-[0.05em] text-forge-ink whitespace-nowrap">
-                    Clear Scope
-                  </span>
-                </div>
-
-                <div className="hidden sm:block w-px h-4 bg-[#CFDCEB] shrink-0" aria-hidden="true" />
-
-                <div className="flex items-center gap-2 shrink-0">
-                  <ForgeIcon name="trending" className="w-4 h-4 text-forge-blue shrink-0" />
-                  <span className="text-[10px] xl:text-[11px] font-bold uppercase tracking-[0.05em] text-forge-ink whitespace-nowrap">
-                    Built For Growth
-                  </span>
-                </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <ForgeIcon name="trending" className="w-4 h-4 text-forge-blue shrink-0" />
+                <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.05em] text-forge-ink whitespace-nowrap">
+                  Built For Growth
+                </span>
               </div>
-            </div>
-
-            <div className="lg:col-span-6">
-              <FinalCtaShowcase />
             </div>
           </div>
 
           <ClientRosterStrip
             label="TRUSTED BY BUILDERS ACROSS AFRICA & BEYOND"
-            className="mt-12 lg:mt-16 border-t border-[#CFDCEB]"
+            className="mt-12 lg:mt-14 border-t border-[#CFDCEB]"
           />
         </div>
       </section>

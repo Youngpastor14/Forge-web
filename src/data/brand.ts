@@ -15,12 +15,18 @@ export const CONTACT_EMAIL = 'hello@fortexforge.com'
 export const DELIVERY_TIMELINE = '6–8 Weeks'
 
 export const CLIENT_ROSTER = [
-  'Tiziano',
-  'Stonex',
-  'Merci Solar',
+  'Haven',
+  'Klinara',
   "Chike's Kitchen",
-  'Wagora',
+  'Kestrel Atelier',
+  'StoneX',
+  'Cadence',
+  'Avenlum',
+  'Guided Cosmos',
   'Eniluxe Care',
+  'Tiziano',
+  'Merci Solar',
+  'Wagora',
 ] as const
 
 export const PROOF_METRICS = [
@@ -47,6 +53,7 @@ export const PROOF_METRICS = [
 export interface GoogleReview {
   id: string
   author: string
+  role: string
   service: string
   rating: number
   source: string
@@ -55,8 +62,19 @@ export interface GoogleReview {
 
 export const GOOGLE_REVIEWS: GoogleReview[] = [
   {
+    id: 'adefuye-eniola',
+    author: 'Adefuye Eniola',
+    role: 'Founder & CEO, Eniluxe Care',
+    service: 'Business & Brand Design',
+    rating: 5,
+    source: 'Google Review',
+    quote:
+      "Working with Fortex Forge on my business design was a great experience! ❤️\n\nThey did an amazing job bringing my vision to life, and I genuinely love how the design turned out. The creativity, attention to detail, and effort put into the work really stood out to me.\n\nIf you're looking for a design agency that can help bring your ideas to life, I highly recommend Fortex Forge. They did a great job with mine, and I'm grateful for their work.",
+  },
+  {
     id: 'oladoyin-hammed',
     author: 'Oladoyin Hammed',
+    role: 'Founder, Upbest Electrical',
     service: 'Business Registration & Design',
     rating: 5,
     source: 'Google Review',
@@ -66,6 +84,7 @@ export const GOOGLE_REVIEWS: GoogleReview[] = [
   {
     id: 'sobola-adebayo',
     author: 'Sobola Adebayo',
+    role: 'Founder, Bayo Electrical',
     service: 'Business Registration',
     rating: 5,
     source: 'Google Review',
@@ -75,19 +94,11 @@ export const GOOGLE_REVIEWS: GoogleReview[] = [
   {
     id: 'sanusi-taofeek',
     author: 'Sanusi Taofeek',
+    role: 'Founder',
     service: 'Brand Design',
     rating: 5,
     source: 'Google Review',
     quote:
       'Working with Fortex Forge on my brand design was a great experience. I was pleased with the quality of the work and how everything turned out. They did a good job bringing the design together, and I was happy with the final result. I appreciate the effort they put into the project and would recommend Fortex Forge to anyone looking for professional brand design services.',
-  },
-  {
-    id: 'adefuye-eniola',
-    author: 'Adefuye Eniola',
-    service: 'Business & Brand Design',
-    rating: 5,
-    source: 'Google Review',
-    quote:
-      "Working with Fortex Forge on my business design was a great experience! ❤️\n\nThey did an amazing job bringing my vision to life, and I genuinely love how the design turned out. The creativity, attention to detail, and effort put into the work really stood out to me.\n\nIf you're looking for a design agency that can help bring your ideas to life, I highly recommend Fortex Forge. They did a great job with mine, and I'm grateful for their work.",
   },
 ]

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState, type PointerEvent } from 'react'
+import { useEffect, useId, useRef, useState, type PointerEvent } from 'react'
 import rawStoneImg from '@/assets/images/monolith_raw_stone_1796417001914.jpg'
 import carvedStoneImg from '@/assets/images/monolith_carved_clean_1796417002007.jpg'
 import chiselToolImg from '@/assets/images/sculptor_chisel_tool_1796417002999.jpg'
@@ -352,6 +352,7 @@ export default function StoneCarveHero({ className = '' }: StoneCarveHeroProps) 
   const [chipsOpacity, setChipsOpacity] = useState<number>(() => (prefersReducedMotion ? 1 : 0))
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, tx: 0, ty: 0 })
   const [isDragging, setIsDragging] = useState(false)
+  const [inView, setInView] = useState(true)
   const [runKey, setRunKey] = useState(0)
 
   // Process transparent studio cutouts once on mount
@@ -400,16 +401,35 @@ export default function StoneCarveHero({ className = '' }: StoneCarveHeroProps) 
     }
   }, [])
 
-  const replay = useCallback(() => {
-    setPhase('entering')
-    setRevealedCount(0)
-    setChipsOpacity(0)
-    setRunKey((k) => k + 1)
-  }, [])
-
-  // Main choreographed blacksmith forging loop
+  // Pause cleanly when scrolled away and reset smoothly on re-entry
   useEffect(() => {
-    if (!chiselAsset || !hammerAsset) return
+    if (prefersReducedMotion) return
+    const node = stageRef.current
+    if (!node || typeof IntersectionObserver === 'undefined') return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setInView(true)
+          } else {
+            setInView(false)
+            setPhase('entering')
+            setRevealedCount(0)
+            setChipsOpacity(0)
+          }
+        }
+      },
+      { threshold: 0.12 }
+    )
+
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [prefersReducedMotion])
+
+  // Main choreographed blacksmith forging loop (auto-replays smoothly while in view)
+  useEffect(() => {
+    if (!chiselAsset || !hammerAsset || (!inView && !prefersReducedMotion)) return
 
     if (prefersReducedMotion) {
       if (stoneWrapRef.current) {
@@ -486,7 +506,8 @@ export default function StoneCarveHero({ className = '' }: StoneCarveHeroProps) 
     const BLOW_DURATION = 780 // ~0.78s per thoughtful, precise strike
     const T_FORGE_END = T_TOOLS_ENTER_END + FORGING_BLOWS.length * BLOW_DURATION // ~8670ms
     const T_SETTLE_END = T_FORGE_END + 950
-    const T_TAIL_END = T_SETTLE_END + 2000
+    const T_HOLD_END = T_SETTLE_END + 2400
+    const T_CYCLE_END = T_HOLD_END + 480
 
     const triggerBlowImpact = (tip: Point, butt: Point, blowIdx: number) => {
       chiselPlunge = 13
@@ -771,8 +792,17 @@ export default function StoneCarveHero({ className = '' }: StoneCarveHeroProps) 
         hammerAlpha = Math.max(0, 1 - easedSettle * 1.45)
       }
 
+      const fadeOutAlpha =
+        elapsed >= T_HOLD_END
+          ? Math.max(0, 1 - (elapsed - T_HOLD_END) / (T_CYCLE_END - T_HOLD_END))
+          : 1
+
+      if (stoneWrapRef.current && elapsed >= T_HOLD_END) {
+        stoneWrapRef.current.style.opacity = `${fadeOutAlpha.toFixed(3)}`
+      }
+
       if (chiselEl) {
-        chiselEl.style.opacity = `${chiselAlpha}`
+        chiselEl.style.opacity = `${(chiselAlpha * fadeOutAlpha).toFixed(3)}`
         chiselEl.style.left = `${(tipX / SCENE_W) * 100}%`
         chiselEl.style.top = `${(tipY / SCENE_H) * 100}%`
         chiselEl.style.transformOrigin = `${chiselAsset.tipPercentX}% ${chiselAsset.tipPercentY}%`
@@ -876,8 +906,13 @@ export default function StoneCarveHero({ className = '' }: StoneCarveHeroProps) 
         }
       }
 
-      if (elapsed < T_TAIL_END || particles.length > 0) {
+      if (elapsed < T_CYCLE_END) {
         rafId = window.requestAnimationFrame(tick)
+      } else {
+        setPhase('entering')
+        setRevealedCount(0)
+        setChipsOpacity(0)
+        setRunKey((k) => k + 1)
       }
     }
 
@@ -885,7 +920,7 @@ export default function StoneCarveHero({ className = '' }: StoneCarveHeroProps) 
     return () => {
       window.cancelAnimationFrame(rafId)
     }
-  }, [chiselAsset, hammerAsset, prefersReducedMotion, runKey])
+  }, [chiselAsset, hammerAsset, prefersReducedMotion, inView, runKey])
 
   const updateTiltFromPointer = (e: PointerEvent<HTMLDivElement>) => {
     if (prefersReducedMotion || phase !== 'complete') return
@@ -1077,22 +1112,6 @@ export default function StoneCarveHero({ className = '' }: StoneCarveHeroProps) 
             </div>
           )}
         </div>
-      </div>
-
-      {/* Unobtrusive Replay Control */}
-      <div className="flex justify-center -mt-2 sm:-mt-3 relative z-30">
-        <button
-          type="button"
-          onClick={replay}
-          className={[
-            'inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium text-forge-muted hover:text-forge-ink transition-opacity duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forge-blue rounded',
-            phase === 'complete' ? 'opacity-80 hover:opacity-100' : 'opacity-0 pointer-events-none',
-          ].join(' ')}
-          aria-label="Replay stone forging animation"
-        >
-          <span aria-hidden="true">↺</span>
-          <span>Replay forge</span>
-        </button>
       </div>
     </div>
   )
