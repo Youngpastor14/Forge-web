@@ -5,10 +5,15 @@ import speedPerceptionCover from '@/assets/images/insight_speed_perception_17966
 import typographyWeightCover from '@/assets/images/insight_typography_weight_1796666901882.jpg'
 import categoryOneCover from '@/assets/images/insight_category_one_1796666902348.jpg'
 import credibilityCeilingCover from '@/assets/images/insight_credibility_ceiling_1796666902442.jpg'
+import fiveSecondVerdictCover from '@/assets/images/insight_five_second_verdict_1796902933326.jpg'
+import namingStrategyCover from '@/assets/images/insight_naming_strategy_1796902935005.jpg'
+import mobileExecutivesCover from '@/assets/images/insight_mobile_executives_1796902934307.jpg'
+import touchpointCohesionCover from '@/assets/images/insight_touchpoint_cohesion_1796902933459.jpg'
+import scalingSubtractionCover from '@/assets/images/insight_scaling_subtraction_1796902935477.jpg'
 
 // ─── Insights Editorial Library ────────────────────────────────────────────────
 // Author: Ayobami Egbewole (Founder & Creative Director).
-// Chronological cadence: July 2026 – December 2026 (newest-first).
+// Chronological cadence: July 2026 – December 2026 (newest-first, 15 essays).
 
 const DEFAULT_AUTHOR = {
   name: FOUNDER.name,
@@ -17,6 +22,50 @@ const DEFAULT_AUTHOR = {
 }
 
 export const insights: Insight[] = [
+  {
+    id: 'the-first-five-seconds-above-the-fold',
+    title: 'The Five-Second Verdict: What Buyers Actually Notice Above the Fold',
+    excerpt:
+      'Executives do not read websites top-to-bottom like books—they evaluate fit and credibility inside five silent seconds. Here are the exact three signals that decide whether they stay or close the tab.',
+    category: 'process',
+    categoryLabel: 'Digital & Web',
+    author: DEFAULT_AUTHOR,
+    publishedAt: '2026-12-09',
+    readTime: '9 min read',
+    coverImage: fiveSecondVerdictCover,
+    href: '/insights/the-first-five-seconds-above-the-fold',
+    isFeatured: false,
+    relatedArticles: ['the-trust-deficit', 'website-conviction-before-call'],
+    content: `
+      <p>Open the average B2B company website today and inspect the first viewport before scrolling a single pixel. More often than not, you will find a clever abstract noun, a paragraph packed with interchangeable verbs, three competing buttons, and an oversized abstract graphic fighting for attention.</p>
+
+      <p>The company spent six weeks debating gradients—yet left a qualified buyer unable to answer three basic questions within five seconds: <strong>What exactly is this? Who is it built for? Why should I trust them with an important problem?</strong></p>
+
+      <h2>How Buyers Actually Scan an Opening Screen</h2>
+      <p>High-intent decision-makers rarely arrive on your site leisurely reading line by line. They arrive from a referral link, a LinkedIn mention, or a vendor comparison search with four other tabs open beside yours. Their eyes run a ruthless triage sequence before committing another thirty seconds of attention:</p>
+      <ul>
+        <li><strong>Commercial specificity:</strong> Does the primary headline name a real problem or outcome, or hide behind empty poetry like "Elevating Tomorrow's Experiences"?</li>
+        <li><strong>Visual composure:</strong> Does the spacing between type, photography, and primary actions feel deliberate—or crowded with promotional noise and popups?</li>
+        <li><strong>A clear next step:</strong> Is there one unmistakable action to take once interest sparks, or four equal-weight buttons cancelling each other out?</li>
+      </ul>
+
+      <blockquote>
+        <p>Buyers do not reject unclear websites out of impatience. They reject them because ambiguity at the front door predicts confusion behind it.</p>
+      </blockquote>
+
+      <h2>The Three-Line Hero Standard</h2>
+      <p>At Fortex Forge, we enforce a strict structural audit on every opening viewport before approving layout polish. Cover any decorative visual elements on the first screen and inspect only the text skeleton:</p>
+      <ol>
+        <li><strong>Anchor the discipline:</strong> One quiet kicker stating the domain immediately without jargon.</li>
+        <li><strong>Carry the promise in plain English:</strong> A crisp headline balanced for desktop and phone width so zero words break awkwardly or clip above the fold.</li>
+        <li><strong>Pair conviction with concrete proof:</strong> A restrained one-sentence qualifier and a singular dominant action leading naturally toward evidence or consultation.</li>
+      </ol>
+
+      <hr />
+
+      <p>When your opening screen passes the five-second verdict effortlessly, every downstream page works twice as hard—because the right buyers actually stay long enough to read them.</p>
+    `,
+  },
   {
     id: 'the-trust-deficit',
     title: 'The Trust Deficit: Why Most B2B Brands Fail Before the Meeting',
@@ -110,6 +159,50 @@ export const insights: Insight[] = [
     `,
   },
   {
+    id: 'naming-beyond-cleverness',
+    title: 'Naming Without Regret: Why Clear Brand Names Beat Clever Wordplay',
+    excerpt:
+      'Founders lose months chasing phonetic puns and invented syllables that prospects misspell on contracts. Sound naming builds a resilient commercial vessel that scales with the company.',
+    category: 'brand-strategy',
+    categoryLabel: 'Brand Strategy',
+    author: DEFAULT_AUTHOR,
+    publishedAt: '2026-11-17',
+    readTime: '8 min read',
+    coverImage: namingStrategyCover,
+    href: '/insights/naming-beyond-cleverness',
+    isFeatured: false,
+    relatedArticles: ['category-of-one-positioning', 'what-positioning-actually-is'],
+    content: `
+      <p>Few decisions carry as much quiet friction over a company's lifetime as an ill-fitting name. Yet early teams often treat naming like a midnight brainstorming puzzle—dropping vowels, fusing awkward Latin roots, or picking hyper-literal labels that trap them inside their first narrow service.</p>
+
+      <p>A strong brand name does not need to explain your entire business model on contact. Its true job is far more durable: to sound credible spoken aloud in a boardroom, spell cleanly without clarification over a phone call, and stay spacious enough to hold where the business expands five years later.</p>
+
+      <h2>Three Mistakes That Quietly Cost Years</h2>
+      <p>Across rebranding workshops, the same avoidable naming traps force growing companies into expensive resets once revenue climbs:</p>
+      <ul>
+        <li><strong>The spelling tax:</strong> If you have to spell your brand name letter by letter every time you share an email address, referrals leak silently before anyone visits your site.</li>
+        <li><strong>Category lock-in:</strong> Calling your business "Lagos Quick Flyers" works in month two, then becomes a credibility anchor the moment you pitch architectural software or full advisory retainers.</li>
+        <li><strong>Trend mimicry:</strong> Chasing "-ify", "-ly", or artificial tech suffixes ages a serious B2B organization faster than any typography choice.</li>
+      </ul>
+
+      <blockquote>
+        <p>The best brand name feels empty in the right way on day one—ready to absorb every ounce of proof, reputation, and standard your company earns over the next decade.</p>
+      </blockquote>
+
+      <h2>The Verbal &amp; Visual Stress Test</h2>
+      <p>Before locking any new name or considering a rename, run candidates through three unforgiving tests outside the moodboard:</p>
+      <ol>
+        <li><strong>The Radio Test:</strong> Say it once at normal speed to someone who has never seen it written. Do they spell it cleanly on the first attempt?</li>
+        <li><strong>The Contract Test:</strong> Picture the name at the top of a fifty-thousand-dollar proposal or architectural blueprint. Does it carry quiet institutional weight?</li>
+        <li><strong>The Wordmark Test:</strong> Set it in a clean grotesque sans-serif with zero icon attached. Does its letter rhythm hold visual balance cleanly on a small phone header?</li>
+      </ol>
+
+      <hr />
+
+      <p>Clever puns make founders smile once. Clear, resilient names win referrals, endure expansion, and command trust for twenty years without explanation.</p>
+    `,
+  },
+  {
     id: 'typography-that-carries-weight',
     title: 'Typography That Carries Weight: Designing Authority Without Ornament',
     excerpt:
@@ -189,6 +282,50 @@ export const insights: Insight[] = [
       <hr />
 
       <p>Stop trying to appear relevant to everyone scanning your homepage. Stand unmistakably for the exact buyers whose standards match your best work.</p>
+    `,
+  },
+  {
+    id: 'designing-for-mobile-first-executives',
+    title: 'The Commute Audit: Why Enterprise Decisions Happen on Mobile Screens',
+    excerpt:
+      'Founders review websites on wide studio monitors, yet executive referrals open first on 6-inch screens between meetings. If mobile feels like an afterthought, conversion stalls early.',
+    category: 'process',
+    categoryLabel: 'Digital & Web',
+    author: DEFAULT_AUTHOR,
+    publishedAt: '2026-10-14',
+    readTime: '7 min read',
+    coverImage: mobileExecutivesCover,
+    href: '/insights/designing-for-mobile-first-executives',
+    isFeatured: false,
+    relatedArticles: ['speed-is-perception', 'the-first-five-seconds-above-the-fold'],
+    content: `
+      <p>Almost every agency presentation and company website is reviewed, approved, and celebrated on a crisp twenty-seven-inch desktop display inside a quiet room. Yet in the real commercial world, your highest-value prospects rarely meet you there first.</p>
+
+      <p>A board advisor forwards your URL on WhatsApp or LinkedIn. A managing partner taps the link in the back of a car between flights, or while walking out of a morning briefing. In that fifteen-second window on a phone screen, the desktop showcase never enters the conversation.</p>
+
+      <h2>Where Desktop-Approved Sites Break on Phones</h2>
+      <p>Mobile failures rarely look like literal 404 crashes anymore. Instead, they show up as quiet ergonomic exhaustion that makes high-expectation visitors give up before reaching your proof:</p>
+      <ul>
+        <li><strong>Oversized headline inflation:</strong> Display type calibrated for wide desktop spans turns into five stacked lines on mobile, pushing the actual point and call to action below the fold.</li>
+        <li><strong>Exhausting stacked cards:</strong> Two-column comparisons that feel effortless side by side become endless vertical walls on narrow viewports where readers lose patience halfway down.</li>
+        <li><strong>Uncomfortable touch ergonomics:</strong> Tiny buttons cramped against borders or form controls that trigger disorienting browser zoom destroy the feeling of poised craftsmanship.</li>
+      </ul>
+
+      <blockquote>
+        <p>True mobile craft is not shrinking a desktop layout until it stops overflowing—it is tuning scale, pacing, and thumb reach until reading on a phone feels effortless.</p>
+      </blockquote>
+
+      <h2>Running the Commute Audit Before Launch</h2>
+      <p>Before signing off on any digital release, step away from the large monitor and open your staging URL on a physical phone held in one hand over cellular data:</p>
+      <ol>
+        <li>Can you understand the entire value proposition and reach the primary action in the very first screen without scrolling?</li>
+        <li>Do headings sit cleanly at human scale rather than shouting across three words per line?</li>
+        <li>Does every interactive toggle, tab, and inquiry field respond comfortably to a single thumb without accidental mis-taps?</li>
+      </ol>
+
+      <hr />
+
+      <p>When your mobile experience carries the exact calm precision of your desktop flagship, you stop losing high-conviction executive traffic before it ever reaches a second screen.</p>
     `,
   },
   {
@@ -372,6 +509,51 @@ export const insights: Insight[] = [
     `,
   },
   {
+    id: 'visual-cohesion-across-touchpoints',
+    title: 'The Unseen Leak: When Your Brand Looks Sharp Online and Amateur in Proposals',
+    excerpt:
+      'Polished social feeds cannot rescue fragmented sales decks, sloppy PDF scopes, and mismatched product UI. True authority comes from unbroken visual cohesion across every touchpoint.',
+    category: 'visual-identity',
+    categoryLabel: 'Visual Identity',
+    author: DEFAULT_AUTHOR,
+    publishedAt: '2026-08-18',
+    readTime: '10 min read',
+    coverImage: touchpointCohesionCover,
+    href: '/insights/visual-cohesion-across-touchpoints',
+    isFeatured: false,
+    relatedArticles: ['logo-is-not-a-brand', 'pricing-and-brand-authority'],
+    content: `
+      <p>Consider how often a growing company nails the public surface layer—launching crisp social graphics or a sleek homepage—only to hand a serious prospect a cluttered Google Doc scope wrapped in default Arial, three mismatched screenshot borders, and an outdated logo in the corner.</p>
+
+      <p>In the buyer's mind, trust does not live in whichever channel looks best. <strong>It settles at the standard of your weakest commercial touchpoint.</strong></p>
+
+      <h2>The Disconnection Tax in High-Ticket Deals</h2>
+      <p>When your external marketing projects disciplined architectural polish, an inconsistent proposal deck or disorganized onboarding flow creates subtle cognitive dissonance. Decision-makers rarely complain aloud—they simply start wondering whether your public website was an external paint job rather than an authentic reflection of how your team operates.</p>
+      <p>Audit the quiet middle layers where momentum most frequently leaks between marketing and closed revenue:</p>
+      <ul>
+        <li><strong>Scope &amp; pricing proposals:</strong> Are pricing tiers, timelines, and case references presented in your real typographic system—or squeezed into generic slide templates?</li>
+        <li><strong>Email &amp; client portals:</strong> Does follow-up correspondence reinforce the same calm restraint as your website?</li>
+        <li><strong>Product screens vs. marketing claims:</strong> If your site promises intuitive simplicity while screenshots or live tools look cramped, technical buyers spot the gap instantly.</li>
+      </ul>
+
+      <blockquote>
+        <p>Cohesion is not repetitive branding. It is making sure every screen, document, and room your customer enters feels engineered by the exact same disciplined mind.</p>
+      </blockquote>
+
+      <h2>Engineering One Portable System</h2>
+      <p>Solve touchpoint fragmentation not by hiring a designer for every individual slide, but by codifying portable design primitives that non-designers on your team can execute cleanly every day:</p>
+      <ol>
+        <li>Lock two purposeful typefaces and three clear scale ratios for web, decks, and written documents.</li>
+        <li>Standardize monochrome surface rules so neutral backgrounds never drift between warm cream and cool grey across templates.</li>
+        <li>Establish strict visual framing rules for mockups, metrics, and case studies so every public artifact elevates your authority automatically.</li>
+      </ol>
+
+      <hr />
+
+      <p>Close the gap between how you attract attention and how you present commercial terms, and serious buyers feel total confidence from first click to final signature.</p>
+    `,
+  },
+  {
     id: 'redesign-without-strategy',
     title: 'Redesigning Without a Strategy Is Just Rearranging Furniture',
     excerpt:
@@ -413,6 +595,54 @@ export const insights: Insight[] = [
       <hr />
 
       <p>A meaningful redesign doesn't just make a company look newer—it removes friction across every commercial conversation you have for the next three years.</p>
+    `,
+  },
+  {
+    id: 'when-growth-demands-subtraction',
+    title: 'When Growth Demands Subtraction: Editing Your Brand as You Scale',
+    excerpt:
+      'Early traction tempts founders to keep adding services, taglines, and visual exceptions until nothing feels unmistakable. Durable market leaders grow through disciplined subtraction.',
+    category: 'growth',
+    categoryLabel: 'Founder Growth',
+    author: DEFAULT_AUTHOR,
+    publishedAt: '2026-07-28',
+    readTime: '8 min read',
+    coverImage: scalingSubtractionCover,
+    href: '/insights/when-growth-demands-subtraction',
+    isFeatured: false,
+    relatedArticles: ['when-founders-outgrow-their-brand', 'what-positioning-actually-is'],
+    content: `
+      <p>In the early chapter of building a company, saying yes is survival. You take on adjacent deliverables to prove commercial demand, add secondary headlines to reassure cautious buyers, and expand your site navigation whenever a new vertical shows promise.</p>
+
+      <p>Then revenue crosses an inflection point, and the exact habit that built early momentum quietly turns into structural drag. Your pitch deck grows longer while buyers remember less. Your website carries five competing offers, six proof points per card, and three distinct visual eras stitched together—leaving high-value clients struggling to name what you are genuinely world-class at.</p>
+
+      <h2>Addition Feels Productive. Subtraction Creates Authority.</h2>
+      <p>Adding a badge, a feature bullet, or an extra service tier feels safe because nothing has to be defended internally. Removing clutter feels risky because subtraction forces an executive team to declare what actually matters—and let the rest go.</p>
+      <p>Yet every category-defining business reaches a stage where growth no longer comes from covering more ground. It comes from sharpening focus across three places where dilution hides most easily:</p>
+      <ul>
+        <li><strong>Offer architecture:</strong> Pruning peripheral low-margin services so flagship capabilities command unmistakable authority and higher retainers.</li>
+        <li><strong>Narrative restraint:</strong> Replacing defensive feature lists with one crisp commercial thesis supported by deep, verifiable case proof.</li>
+        <li><strong>Visual quietness:</strong> Stripping ornamental banners, redundant badges, and overcrowded footers so every remaining element carries intentional weight.</li>
+      </ul>
+
+      <blockquote>
+        <p>Complexity is easy to accumulate while scaling. Clarity requires the courage to decide what no longer belongs on the surface.</p>
+      </blockquote>
+
+      <h2>Three Signals Your Brand Needs an Editorial Cut</h2>
+      <p>You rarely notice brand dilution inside day-to-day operations because every team member knows the backstory behind each added element. External buyers do not share that context. Watch for three recurring diagnostic markers:</p>
+      <ol>
+        <li><strong>Prospects misclassify your tier:</strong> Ideal buyers ask for small tactical favours instead of strategic flagship work because side offerings dominate the page.</li>
+        <li><strong>Internal teams hesitate on intros:</strong> Different partners summarize what your firm does using conflicting phrasing—a clear sign the positioning core is overloaded.</li>
+        <li><strong>Every page tries to say everything:</strong> Instead of guiding a visitor calmly from problem recognition to next step, each section repeats disclaimers out of fear someone might miss a nuance.</li>
+      </ol>
+
+      <h2>How We Run a Subtraction Sprint</h2>
+      <p>Before drafting fresh visual layouts for scaling clients, we lay their existing public presence onto a single wall and strip every headline, navigation link, card, and proof block down to commercial essentials. Anything that blurs the flagship promise—even beloved legacy copy—is retired or consolidated into clean secondary documentation.</p>
+
+      <hr />
+
+      <p>Scaling rarely asks a mature brand to shout louder or say more. Almost always, the decisive leap forward begins the moment you remove everything keeping your true standard out of focus.</p>
     `,
   },
   {

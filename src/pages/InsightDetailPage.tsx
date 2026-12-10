@@ -1,11 +1,24 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import type { Insight } from '@/types/content'
 import { insights } from '@/data/insights'
 import { FOUNDER } from '@/data/brand'
+import {
+  fetchInsightEngagement,
+  submitInsightComment,
+  toggleInsightLike,
+  type InsightCommentRecord,
+} from '@/lib/insightsEngagement'
 import SectionContainer from '@/components/ui/SectionContainer'
 import SectionEyebrow from '@/components/ui/SectionEyebrow'
 import { ButtonLink } from '@/components/ui/Button'
 import { ForgeIcon } from '@/components/ui/Icons'
+import {
+  CommentBubbleIcon,
+  InsightAppreciationBar,
+  InsightDiscussion,
+  InsightLikeButton,
+} from '@/components/ui/InsightEngagement'
 
 // ─── InsightDetailPage — Article Reading Experience ───────────────────────────
 // Route: /insights/:slug
@@ -24,14 +37,114 @@ function formatDate(iso: string): string {
 export default function InsightDetailPage() {
   const { slug } = useParams<{ slug: string }>()
   const article = insights.find((i) => i.id === slug)
+
+  if (!article) {
+    return (
+      <div className="min-h-[70vh] flex flex-col items-center justify-center bg-forge-surface px-6 text-center py-20">
+        <SectionEyebrow center tone="blue">404</SectionEyebrow>
+        <h1 className="font-display text-3xl font-bold text-forge-ink mb-3 tracking-[-0.025em]">
+          Article not found.
+        </h1>
+        <p className="text-forge-muted max-w-xs mb-8 text-sm leading-relaxed">
+          This essay hasn&apos;t been published yet, or the URL may be incorrect.
+        </p>
+        <ButtonLink to="/insights" variant="inverse">
+          ← Back to Insights
+        </ButtonLink>
+      </div>
+    )
+  }
+
+  return <InsightDetailContent key={article.id} article={article} />
+}
+
+function InsightDetailContent({ article }: { article: Insight }) {
   const [readProgress, setReadProgress] = useState(0)
+  const [likesCount, setLikesCount] = useState(0)
+  const [hasLiked, setHasLiked] = useState(false)
+  const [comments, setComments] = useState<InsightCommentRecord[]>([])
+  const [engagementLoading, setEngagementLoading] = useState(true)
+  const [likePending, setLikePending] = useState(false)
+  const [engagementError, setEngagementError] = useState<string | null>(null)
+
+  const loadEngagement = useCallback(async () => {
+    setEngagementLoading(true)
+    setEngagementError(null)
+    try {
+      const data = await fetchInsightEngagement(article.id)
+      setLikesCount(data.likesCount)
+      setHasLiked(data.hasLiked)
+      setComments(data.comments)
+    } catch {
+      setEngagementError('Could not load reader likes and comments right now. Please retry.')
+    } finally {
+      setEngagementLoading(false)
+    }
+  }, [article.id])
 
   useEffect(() => {
-    document.title = article
-      ? `${article.title} | Fortex Forge Insights`
-      : 'Article Not Found | Fortex Forge'
+    document.title = `${article.title} | Fortex Forge Insights`
     window.scrollTo(0, 0)
-  }, [article])
+  }, [article.title])
+
+  useEffect(() => {
+    let active = true
+
+    fetchInsightEngagement(article.id)
+      .then((data) => {
+        if (!active) return
+        setLikesCount(data.likesCount)
+        setHasLiked(data.hasLiked)
+        setComments(data.comments)
+      })
+      .catch(() => {
+        if (!active) return
+        setEngagementError('Could not load reader likes and comments right now. Please retry.')
+      })
+      .finally(() => {
+        if (active) setEngagementLoading(false)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [article.id])
+
+  const handleToggleLike = async () => {
+    if (likePending || engagementLoading) return
+    const prevLiked = hasLiked
+    const prevCount = likesCount
+    const nextLiked = !prevLiked
+
+    setHasLiked(nextLiked)
+    setLikesCount(Math.max(0, prevCount + (nextLiked ? 1 : -1)))
+    setLikePending(true)
+    setEngagementError(null)
+
+    try {
+      const confirmedLiked = await toggleInsightLike(article.id, prevLiked)
+      setHasLiked(confirmedLiked)
+    } catch {
+      setHasLiked(prevLiked)
+      setLikesCount(prevCount)
+      setEngagementError('Unable to update appreciation right now. Please check your connection and try again.')
+    } finally {
+      setLikePending(false)
+    }
+  }
+
+  const handleSubmitComment = async (payload: {
+    authorName: string
+    authorRole: string
+    body: string
+  }) => {
+    const created = await submitInsightComment({
+      articleId: article.id,
+      ...payload,
+    })
+    setComments((prev) => [created, ...prev])
+    setEngagementError(null)
+  }
 
   useEffect(() => {
     let rafId = 0
@@ -54,24 +167,7 @@ export default function InsightDetailPage() {
       window.removeEventListener('scroll', onScroll)
       if (rafId) cancelAnimationFrame(rafId)
     }
-  }, [slug])
-
-  if (!article) {
-    return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center bg-forge-surface px-6 text-center py-20">
-        <SectionEyebrow center tone="blue">404</SectionEyebrow>
-        <h1 className="font-display text-3xl font-bold text-forge-ink mb-3 tracking-[-0.025em]">
-          Article not found.
-        </h1>
-        <p className="text-forge-muted max-w-xs mb-8 text-sm leading-relaxed">
-          This essay hasn&apos;t been published yet, or the URL may be incorrect.
-        </p>
-        <ButtonLink to="/insights" variant="inverse">
-          ← Back to Insights
-        </ButtonLink>
-      </div>
-    )
-  }
+  }, [article.id])
 
   const relatedArticles =
     article.relatedArticles
@@ -170,6 +266,25 @@ export default function InsightDetailPage() {
                 </div>
               </>
             )}
+
+            <div className="w-full sm:w-auto sm:ml-auto flex flex-wrap items-center gap-2.5 pt-2 sm:pt-0">
+              <InsightLikeButton
+                likesCount={likesCount}
+                hasLiked={hasLiked}
+                loading={engagementLoading}
+                pending={likePending}
+                onToggle={handleToggleLike}
+                variant="compact"
+              />
+              <a
+                href="#discussion"
+                className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl border border-forge-border bg-forge-canvas text-xs sm:text-sm font-semibold text-forge-ink hover:border-forge-ink/35 hover:text-forge-blue transition-colors whitespace-nowrap shrink-0 min-h-[44px]"
+              >
+                <CommentBubbleIcon className="w-3.5 h-3.5" />
+                <span className="tabular-nums">{engagementLoading ? '—' : comments.length}</span>
+                <span>{comments.length === 1 ? 'Comment' : 'Comments'}</span>
+              </a>
+            </div>
           </div>
         </div>
 
@@ -195,8 +310,17 @@ export default function InsightDetailPage() {
               dangerouslySetInnerHTML={{ __html: article.content! }}
             />
 
+            <InsightAppreciationBar
+              likesCount={likesCount}
+              commentsCount={comments.length}
+              hasLiked={hasLiked}
+              loading={engagementLoading}
+              pending={likePending}
+              onToggleLike={handleToggleLike}
+            />
+
             {/* End-of-essay author card */}
-            <div className="mt-14 pt-8 border-t border-forge-border">
+            <div className="mt-8 pt-8 border-t border-forge-border">
               <div className="rounded-2xl border border-forge-border bg-forge-surface p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
                 <div className="flex items-center gap-4">
                   <img
@@ -241,6 +365,18 @@ export default function InsightDetailPage() {
           </div>
         </SectionContainer>
       )}
+
+      {/* ══ READER DISCUSSION (LIKES & COMMENTS) ══ */}
+      <SectionContainer bg="canvas" width="editorial" spacing="md" border="top" aria-label="Reader discussion">
+        <InsightDiscussion
+          comments={comments}
+          likesCount={likesCount}
+          loading={engagementLoading}
+          errorMessage={engagementError}
+          onRetry={loadEngagement}
+          onSubmitComment={handleSubmitComment}
+        />
+      </SectionContainer>
 
       {/* ══ RELATED INSIGHTS ══ */}
       {hasRelated && (

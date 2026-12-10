@@ -1,0 +1,64 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net — deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ─── Hardened Global Primitives ─────────────────────────────────────────
+    function isValidId(id) {
+      return id is string && id.size() >= 2 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isValidArticleSlug(slug) {
+      return slug is string && slug.size() >= 2 && slug.size() <= 100 && slug.matches('^[a-z0-9\\-]+$');
+    }
+
+    function isValidInsightComment(data) {
+      return data.keys().hasAll(['articleId', 'authorName', 'authorRole', 'body', 'createdAt'])
+        && data.keys().hasOnly(['articleId', 'authorName', 'authorRole', 'body', 'createdAt'])
+        && isValidArticleSlug(data.articleId)
+        && data.authorName is string
+        && data.authorName.size() >= 2
+        && data.authorName.size() <= 60
+        && data.authorRole is string
+        && data.authorRole.size() <= 80
+        && data.body is string
+        && data.body.size() >= 4
+        && data.body.size() <= 1200
+        && data.createdAt == request.time;
+    }
+
+    function isValidInsightLike(data, likeId) {
+      return data.keys().hasAll(['articleId', 'createdAt'])
+        && data.keys().hasOnly(['articleId', 'createdAt'])
+        && isValidArticleSlug(data.articleId)
+        && likeId.matches('^' + data.articleId + '__[a-zA-Z0-9\\-]{8,64}$')
+        && data.createdAt == request.time;
+    }
+
+    // ─── Insight Comments (Public, Non-PII, Strictly Immutable) ─────────────
+    match /insightComments/{commentId} {
+      allow get: if isValidId(commentId);
+      allow list: if isValidArticleSlug(resource.data.articleId);
+      allow create: if isValidId(commentId) && isValidInsightComment(incoming());
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // ─── Insight Likes (Per-Visitor Composite Token Keyed, Non-PII) ──────────
+    match /insightLikes/{likeId} {
+      allow get: if isValidId(likeId) && likeId.matches('^[a-z0-9\\-]+__[a-zA-Z0-9\\-]{8,64}$');
+      allow list: if isValidArticleSlug(resource.data.articleId);
+      allow create: if isValidId(likeId) && isValidInsightLike(incoming(), likeId);
+      allow update: if false;
+      allow delete: if isValidId(likeId) && likeId.matches('^[a-z0-9\\-]+__[a-zA-Z0-9\\-]{8,64}$');
+    }
+  }
+}

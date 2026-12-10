@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
 import PageShell from '@/components/layout/PageShell'
 import SectionEyebrow from '@/components/ui/SectionEyebrow'
+import ErrorBoundary from '@/components/ui/ErrorBoundary'
 import { ButtonLink } from '@/components/ui/Button'
 import HomePage from '@/pages/HomePage'
 import AboutPage from '@/pages/AboutPage'
@@ -52,20 +53,22 @@ export default function App() {
     <BrowserRouter>
       <ScrollToTop />
       <PageShell>
-        <Routes>
-          <Route path="/"                element={<HomePage />}          />
-          <Route path="/about"           element={<AboutPage />}         />
-          <Route path="/services"        element={<ServicesPage />}      />
-          <Route path="/services/:slug"  element={<ServiceDetailPage />} />
-          <Route path="/work"            element={<WorkPage />}          />
-          <Route path="/work/:slug"      element={<WorkDetailPage />}    />
-          <Route path="/insights"        element={<InsightsPage />}      />
-          <Route path="/insights/:slug"  element={<InsightDetailPage />} />
-          <Route path="/contact"         element={<ContactPage />}       />
-          <Route path="/privacy"         element={<PrivacyPage />}       />
-          <Route path="/terms"           element={<TermsPage />}         />
-          <Route path="*"                element={<NotFound />}          />
-        </Routes>
+        <ErrorBoundary>
+          <Routes>
+            <Route path="/"                element={<HomePage />}          />
+            <Route path="/about"           element={<AboutPage />}         />
+            <Route path="/services"        element={<ServicesPage />}      />
+            <Route path="/services/:slug"  element={<ServiceDetailPage />} />
+            <Route path="/work"            element={<WorkPage />}          />
+            <Route path="/work/:slug"      element={<WorkDetailPage />}    />
+            <Route path="/insights"        element={<InsightsPage />}      />
+            <Route path="/insights/:slug"  element={<InsightDetailPage />} />
+            <Route path="/contact"         element={<ContactPage />}       />
+            <Route path="/privacy"         element={<PrivacyPage />}       />
+            <Route path="/terms"           element={<TermsPage />}         />
+            <Route path="*"                element={<NotFound />}          />
+          </Routes>
+        </ErrorBoundary>
       </PageShell>
     </BrowserRouter>
   )

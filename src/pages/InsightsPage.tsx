@@ -1,12 +1,17 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { insights } from '@/data/insights'
 import { FOUNDER } from '@/data/brand'
 import { useFormspree } from '@/hooks/useFormspree'
+import {
+  fetchAllInsightCountSummaries,
+  type InsightCountSummary,
+} from '@/lib/insightsEngagement'
 import SectionEyebrow from '@/components/ui/SectionEyebrow'
 import Reveal from '@/components/ui/Reveal'
 import { Button, ButtonLink, ButtonAnchor } from '@/components/ui/Button'
 import { ForgeIcon, type IconName } from '@/components/ui/Icons'
+import { InsightEngagementMeta } from '@/components/ui/InsightEngagement'
 
 // ─── InsightsPage ─────────────────────────────────────────────────────────────
 // Apple-grade editorial showcase architecture matching Work & Services:
@@ -91,7 +96,9 @@ function matchesDisciplineTab(articleId: string, category: string, tab: Discipli
   }
   if (tab === 'Digital & Web') {
     return (
+      articleId === 'the-first-five-seconds-above-the-fold' ||
       articleId === 'speed-is-perception' ||
+      articleId === 'designing-for-mobile-first-executives' ||
       articleId === 'website-conviction-before-call' ||
       articleId === 'the-trust-deficit'
     )
@@ -108,6 +115,21 @@ export default function InsightsPage() {
   const [dispatchEmail, setDispatchEmail] = useState('')
   const [dispatchError, setDispatchError] = useState<string | null>(null)
   const [formspreeState, submitDispatch] = useFormspree('myekkzkz')
+  const [countsBySlug, setCountsBySlug] = useState<Record<string, InsightCountSummary>>({})
+
+  useEffect(() => {
+    let active = true
+    fetchAllInsightCountSummaries(insights.map((item) => item.id))
+      .then((summaries) => {
+        if (active) setCountsBySlug(summaries)
+      })
+      .catch(() => {
+        // Non-blocking fallback on archive index
+      })
+    return () => {
+      active = false
+    }
+  }, [])
 
   const handleTrackSelect = (tab: Exclude<DisciplineTab, 'All'>) => {
     setActiveTab(tab)
@@ -274,7 +296,7 @@ export default function InsightsPage() {
                 </h2>
               </div>
               <p className="text-sm text-forge-muted max-w-sm leading-relaxed">
-                Ten long-form essays written for founders building high-trust companies.
+                Fifteen long-form essays written for founders building high-trust companies.
               </p>
             </div>
           </Reveal>
@@ -332,9 +354,17 @@ export default function InsightsPage() {
                     </div>
                   </div>
 
-                  <span className="inline-flex items-center gap-2 text-sm font-semibold text-forge-blue group-hover:translate-x-0.5 transition-transform">
-                    Read Full Essay <span aria-hidden="true">→</span>
-                  </span>
+                  <div className="flex items-center gap-4">
+                    {countsBySlug[featured.id] && (
+                      <InsightEngagementMeta
+                        likesCount={countsBySlug[featured.id].likesCount}
+                        commentsCount={countsBySlug[featured.id].commentsCount}
+                      />
+                    )}
+                    <span className="inline-flex items-center gap-2 text-sm font-semibold text-forge-blue group-hover:translate-x-0.5 transition-transform">
+                      Read Full Essay <span aria-hidden="true">→</span>
+                    </span>
+                  </div>
                 </div>
               </div>
             </Link>
@@ -483,11 +513,19 @@ export default function InsightsPage() {
                       </p>
                     </div>
 
-                    <div className="pt-4 border-t border-forge-border flex items-center justify-between text-xs font-semibold">
-                      <span className="text-forge-muted">{article.author.name}</span>
-                      <span className="text-forge-ink group-hover:text-forge-blue transition-colors">
-                        Read Essay <span aria-hidden="true">↗</span>
-                      </span>
+                    <div className="pt-4 border-t border-forge-border flex items-center justify-between gap-2 text-xs font-semibold">
+                      <span className="text-forge-muted truncate">{article.author.name}</span>
+                      <div className="flex items-center gap-3.5 shrink-0">
+                        {countsBySlug[article.id] && (
+                          <InsightEngagementMeta
+                            likesCount={countsBySlug[article.id].likesCount}
+                            commentsCount={countsBySlug[article.id].commentsCount}
+                          />
+                        )}
+                        <span className="text-forge-ink group-hover:text-forge-blue transition-colors whitespace-nowrap">
+                          Read Essay <span aria-hidden="true">↗</span>
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </Link>

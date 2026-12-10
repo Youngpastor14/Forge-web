@@ -1,0 +1,72 @@
+{
+  "entities": {
+    "InsightComment": {
+      "title": "InsightComment",
+      "description": "A public reader comment submitted on a published Fortex Forge Insights essay. Contains no PII.",
+      "type": "object",
+      "properties": {
+        "articleId": {
+          "type": "string",
+          "description": "Slug identifier of the published insight essay.",
+          "minLength": 2,
+          "maxLength": 100,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "description": "Display name entered by the reader.",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "authorRole": {
+          "type": "string",
+          "description": "Optional role or company context entered by the reader.",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "body": {
+          "type": "string",
+          "description": "Comment text contributed by the reader.",
+          "minLength": 4,
+          "maxLength": 1200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of comment publication."
+        }
+      },
+      "required": ["articleId", "authorName", "authorRole", "body", "createdAt"]
+    },
+    "InsightLike": {
+      "title": "InsightLike",
+      "description": "A single anonymous appreciation record keyed as {articleId}__{visitorToken}. Contains no PII.",
+      "type": "object",
+      "properties": {
+        "articleId": {
+          "type": "string",
+          "description": "Slug identifier of the liked insight essay.",
+          "minLength": 2,
+          "maxLength": 100,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the like was recorded."
+        }
+      },
+      "required": ["articleId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/insightComments/{commentId}": {
+      "schema": { "$ref": "#/entities/InsightComment" },
+      "description": "Publicly readable, immutable essay comments keyed by unique ID."
+    },
+    "/insightLikes/{likeId}": {
+      "schema": { "$ref": "#/entities/InsightLike" },
+      "description": "Per-visitor essay appreciation records counted securely server-side."
+    }
+  }
+}
