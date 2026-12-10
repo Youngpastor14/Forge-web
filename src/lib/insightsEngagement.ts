@@ -158,17 +158,21 @@ export async function fetchInsightEngagement(slug: string): Promise<InsightEngag
   if (!ARTICLE_ID_PATTERN.test(slug)) {
     return { likesCount: 0, hasLiked: false, comments: [] }
   }
+  if (!db) {
+    throw new Error('Firestore is not configured in this environment.')
+  }
 
+  const firestore = db
   const visitorToken = getOrCreateVisitorToken()
   const likeDocId = `${slug}__${visitorToken}`
 
   const commentsQuery = query(
-    collection(db, 'insightComments'),
+    collection(firestore, 'insightComments'),
     where('articleId', '==', slug),
     limit(50)
   )
   const likesCountQuery = query(
-    collection(db, 'insightLikes'),
+    collection(firestore, 'insightLikes'),
     where('articleId', '==', slug)
   )
 
@@ -188,7 +192,7 @@ export async function fetchInsightEngagement(slug: string): Promise<InsightEngag
 
   let hasLiked = getLocalLikedSlugs().has(slug)
   try {
-    const likeDocSnap = await getDoc(doc(db, 'insightLikes', likeDocId))
+    const likeDocSnap = await getDoc(doc(firestore, 'insightLikes', likeDocId))
     hasLiked = likeDocSnap.exists()
     setLocalLikedSlug(slug, hasLiked)
   } catch (error) {
@@ -235,15 +239,17 @@ export async function fetchAllInsightCountSummaries(
     }
   }
 
-  if (missing.length === 0) return results
+  if (missing.length === 0 || !db) return results
+
+  const firestore = db
 
   await Promise.all(
     missing.map(async (slug) => {
       try {
         const [likesSnap, commentsSnap] = await Promise.all([
-          getCountFromServer(query(collection(db, 'insightLikes'), where('articleId', '==', slug))),
+          getCountFromServer(query(collection(firestore, 'insightLikes'), where('articleId', '==', slug))),
           getCountFromServer(
-            query(collection(db, 'insightComments'), where('articleId', '==', slug))
+            query(collection(firestore, 'insightComments'), where('articleId', '==', slug))
           ),
         ])
         const summary = {
@@ -268,6 +274,9 @@ export async function toggleInsightLike(
   currentlyLiked: boolean
 ): Promise<boolean> {
   if (!ARTICLE_ID_PATTERN.test(slug)) return currentlyLiked
+  if (!db) {
+    throw new Error('Firestore is not configured in this environment.')
+  }
 
   const visitorToken = getOrCreateVisitorToken()
   const likeDocId = `${slug}__${visitorToken}`
@@ -329,6 +338,10 @@ export async function submitInsightComment(params: {
   }
   if (body.length < MIN_COMMENT_BODY || body.length > MAX_COMMENT_BODY) {
     throw new Error(`Please share a comment between ${MIN_COMMENT_BODY} and ${MAX_COMMENT_BODY} characters.`)
+  }
+
+  if (!db) {
+    throw new Error('Firestore is not configured in this environment.')
   }
 
   const commentId = `c-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`

@@ -24,3 +24,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local Firebase applet configuration (use VITE_FIREBASE_* env vars in CI / Vercel)
+firebase-applet-config.json
+DRAFT_firestore.rules
+
