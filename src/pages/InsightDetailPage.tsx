@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import type { Insight } from '@/types/content'
 import { insights } from '@/data/insights'
 import { FOUNDER } from '@/data/brand'
+import { isFirebaseConfigured } from '@/lib/firebase'
 import {
   fetchInsightEngagement,
   submitInsightComment,
@@ -63,11 +64,12 @@ function InsightDetailContent({ article }: { article: Insight }) {
   const [likesCount, setLikesCount] = useState(0)
   const [hasLiked, setHasLiked] = useState(false)
   const [comments, setComments] = useState<InsightCommentRecord[]>([])
-  const [engagementLoading, setEngagementLoading] = useState(true)
+  const [engagementLoading, setEngagementLoading] = useState(isFirebaseConfigured)
   const [likePending, setLikePending] = useState(false)
   const [engagementError, setEngagementError] = useState<string | null>(null)
 
   const loadEngagement = useCallback(async () => {
+    if (!isFirebaseConfigured) return
     setEngagementLoading(true)
     setEngagementError(null)
     try {
@@ -88,6 +90,7 @@ function InsightDetailContent({ article }: { article: Insight }) {
   }, [article.title])
 
   useEffect(() => {
+    if (!isFirebaseConfigured) return
     let active = true
 
     fetchInsightEngagement(article.id)
@@ -267,24 +270,26 @@ function InsightDetailContent({ article }: { article: Insight }) {
               </>
             )}
 
-            <div className="w-full sm:w-auto sm:ml-auto flex flex-wrap items-center gap-2.5 pt-2 sm:pt-0">
-              <InsightLikeButton
-                likesCount={likesCount}
-                hasLiked={hasLiked}
-                loading={engagementLoading}
-                pending={likePending}
-                onToggle={handleToggleLike}
-                variant="compact"
-              />
-              <a
-                href="#discussion"
-                className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl border border-forge-border bg-forge-canvas text-xs sm:text-sm font-semibold text-forge-ink hover:border-forge-ink/35 hover:text-forge-blue transition-colors whitespace-nowrap shrink-0 min-h-[44px]"
-              >
-                <CommentBubbleIcon className="w-3.5 h-3.5" />
-                <span className="tabular-nums">{engagementLoading ? '—' : comments.length}</span>
-                <span>{comments.length === 1 ? 'Comment' : 'Comments'}</span>
-              </a>
-            </div>
+            {isFirebaseConfigured && (
+              <div className="w-full sm:w-auto sm:ml-auto flex flex-wrap items-center gap-2.5 pt-2 sm:pt-0">
+                <InsightLikeButton
+                  likesCount={likesCount}
+                  hasLiked={hasLiked}
+                  loading={engagementLoading}
+                  pending={likePending}
+                  onToggle={handleToggleLike}
+                  variant="compact"
+                />
+                <a
+                  href="#discussion"
+                  className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl border border-forge-border bg-forge-canvas text-xs sm:text-sm font-semibold text-forge-ink hover:border-forge-ink/35 hover:text-forge-blue transition-colors whitespace-nowrap shrink-0 min-h-[44px]"
+                >
+                  <CommentBubbleIcon className="w-3.5 h-3.5" />
+                  <span className="tabular-nums">{engagementLoading ? '—' : comments.length}</span>
+                  <span>{comments.length === 1 ? 'Comment' : 'Comments'}</span>
+                </a>
+              </div>
+            )}
           </div>
         </div>
 
@@ -310,17 +315,19 @@ function InsightDetailContent({ article }: { article: Insight }) {
               dangerouslySetInnerHTML={{ __html: article.content! }}
             />
 
-            <InsightAppreciationBar
-              likesCount={likesCount}
-              commentsCount={comments.length}
-              hasLiked={hasLiked}
-              loading={engagementLoading}
-              pending={likePending}
-              onToggleLike={handleToggleLike}
-            />
+            {isFirebaseConfigured && (
+              <InsightAppreciationBar
+                likesCount={likesCount}
+                commentsCount={comments.length}
+                hasLiked={hasLiked}
+                loading={engagementLoading}
+                pending={likePending}
+                onToggleLike={handleToggleLike}
+              />
+            )}
 
             {/* End-of-essay author card */}
-            <div className="mt-8 pt-8 border-t border-forge-border">
+            <div className={`${isFirebaseConfigured ? 'mt-8' : 'mt-14'} pt-8 border-t border-forge-border`}>
               <div className="rounded-2xl border border-forge-border bg-forge-surface p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
                 <div className="flex items-center gap-4">
                   <img
@@ -367,16 +374,18 @@ function InsightDetailContent({ article }: { article: Insight }) {
       )}
 
       {/* ══ READER DISCUSSION (LIKES & COMMENTS) ══ */}
-      <SectionContainer bg="canvas" width="editorial" spacing="md" border="top" aria-label="Reader discussion">
-        <InsightDiscussion
-          comments={comments}
-          likesCount={likesCount}
-          loading={engagementLoading}
-          errorMessage={engagementError}
-          onRetry={loadEngagement}
-          onSubmitComment={handleSubmitComment}
-        />
-      </SectionContainer>
+      {isFirebaseConfigured && (
+        <SectionContainer bg="canvas" width="editorial" spacing="md" border="top" aria-label="Reader discussion">
+          <InsightDiscussion
+            comments={comments}
+            likesCount={likesCount}
+            loading={engagementLoading}
+            errorMessage={engagementError}
+            onRetry={loadEngagement}
+            onSubmitComment={handleSubmitComment}
+          />
+        </SectionContainer>
+      )}
 
       {/* ══ RELATED INSIGHTS ══ */}
       {hasRelated && (
