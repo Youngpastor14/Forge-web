@@ -736,7 +736,7 @@ export default function InsightsPage() {
                     <span className="text-forge-blue-soft">Zero noise.</span>
                   </h2>
                   <p className="text-sm sm:text-base text-white/75 leading-relaxed mb-8 max-w-xl">
-                    Receive new essays, strategic perspectives, and Fortex Forge product developments directly in your inbox.
+                    Every issue pairs our newest long-form insights and perspectives with official developments across Fortex Forge and its ecosystem.
                   </p>
                 </div>
 

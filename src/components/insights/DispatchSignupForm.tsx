@@ -88,7 +88,7 @@ export default function DispatchSignupForm({
             setEmail(e.target.value)
             if (error) setError(null)
           }}
-          placeholder="founder@company.com"
+          placeholder="you@domain.com"
           className={`flex-1 px-4 py-3 rounded-xl border text-sm focus:outline-none focus:ring-2 ${
             isDark
               ? 'bg-white/10 text-white placeholder:text-white/50 border-white/20 focus:border-forge-blue focus:ring-forge-blue/30'
@@ -102,7 +102,7 @@ export default function DispatchSignupForm({
           loading={submitting}
           className="shrink-0 whitespace-nowrap"
         >
-          {submitting ? 'Subscribing...' : 'Subscribe ↗'}
+          {submitting ? 'Subscribing...' : 'Subscribe'}
         </Button>
       </div>
 
