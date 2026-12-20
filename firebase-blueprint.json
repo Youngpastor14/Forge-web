@@ -2,39 +2,14 @@
   "entities": {
     "InsightComment": {
       "title": "InsightComment",
-      "description": "A public reader comment submitted on a published Fortex Forge Insights essay. Contains no PII.",
+      "description": "A public reader comment submitted on a published Fortex Insight article. Contains no PII.",
       "type": "object",
       "properties": {
-        "articleId": {
-          "type": "string",
-          "description": "Slug identifier of the published insight essay.",
-          "minLength": 2,
-          "maxLength": 100,
-          "pattern": "^[a-z0-9\\-]+$"
-        },
-        "authorName": {
-          "type": "string",
-          "description": "Display name entered by the reader.",
-          "minLength": 2,
-          "maxLength": 60
-        },
-        "authorRole": {
-          "type": "string",
-          "description": "Optional role or company context entered by the reader.",
-          "minLength": 0,
-          "maxLength": 80
-        },
-        "body": {
-          "type": "string",
-          "description": "Comment text contributed by the reader.",
-          "minLength": 4,
-          "maxLength": 1200
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Server timestamp of comment publication."
-        }
+        "articleId": { "type": "string", "minLength": 2, "maxLength": 100, "pattern": "^[a-z0-9\\-]+$" },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "authorRole": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "body": { "type": "string", "minLength": 4, "maxLength": 1200 },
+        "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["articleId", "authorName", "authorRole", "body", "createdAt"]
     },
@@ -43,30 +18,153 @@
       "description": "A single anonymous appreciation record keyed as {articleId}__{visitorToken}. Contains no PII.",
       "type": "object",
       "properties": {
-        "articleId": {
-          "type": "string",
-          "description": "Slug identifier of the liked insight essay.",
-          "minLength": 2,
-          "maxLength": 100,
-          "pattern": "^[a-z0-9\\-]+$"
-        },
-        "createdAt": {
-          "type": "string",
-          "format": "date-time",
-          "description": "Server timestamp when the like was recorded."
-        }
+        "articleId": { "type": "string", "minLength": 2, "maxLength": 100, "pattern": "^[a-z0-9\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["articleId", "createdAt"]
+    },
+    "Article": {
+      "title": "Article",
+      "description": "A Fortex Insight publication article supporting draft, review, approved, and published editorial workflows.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "minLength": 2, "maxLength": 100, "pattern": "^[a-z0-9\\-]+$" },
+        "title": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "excerpt": { "type": "string", "maxLength": 500 },
+        "body": { "type": "string", "maxLength": 60000 },
+        "coverImage": { "type": "string", "maxLength": 600 },
+        "coverAlt": { "type": "string", "maxLength": 240 },
+        "authorId": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "categorySlug": {
+          "type": "string",
+          "enum": ["business", "brand-design", "technology", "ai-digital-systems", "developments"]
+        },
+        "format": {
+          "type": "string",
+          "enum": ["insight", "perspective", "company-news", "product-update"]
+        },
+        "tags": { "type": "array", "description": "Up to 10 topic tags." },
+        "productSlugs": { "type": "array", "description": "Up to 6 associated ecosystem product slugs." },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "in_review", "approved", "published"]
+        },
+        "isFeatured": { "type": "boolean" },
+        "isEditorsPick": { "type": "boolean" },
+        "publishedAt": { "type": "string", "maxLength": 40 },
+        "readingTime": { "type": "number" },
+        "seoTitle": { "type": "string", "maxLength": 120 },
+        "seoDescription": { "type": "string", "maxLength": 320 },
+        "relatedArticles": { "type": "array", "description": "Up to 4 related article slugs." },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "slug", "title", "excerpt", "body", "coverImage", "coverAlt", "authorId",
+        "categorySlug", "format", "tags", "productSlugs", "status",
+        "isFeatured", "isEditorsPick", "publishedAt", "readingTime",
+        "seoTitle", "seoDescription", "createdByUid", "createdAt", "updatedAt"
+      ]
+    },
+    "EditorialRevision": {
+      "title": "EditorialRevision",
+      "description": "Audit log snapshot recorded whenever an article is saved or transitions status.",
+      "type": "object",
+      "properties": {
+        "articleSlug": { "type": "string", "minLength": 2, "maxLength": 100, "pattern": "^[a-z0-9\\-]+$" },
+        "editorUid": { "type": "string", "minLength": 2, "maxLength": 128 },
+        "editorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "status": { "type": "string", "enum": ["draft", "in_review", "approved", "published"] },
+        "summary": { "type": "string", "maxLength": 240 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["articleSlug", "editorUid", "editorName", "status", "summary", "createdAt"]
+    },
+    "Author": {
+      "title": "Author",
+      "description": "Public editorial profile and RBAC role assignment for a Fortex Insight writer.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[a-z0-9\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "title": { "type": "string", "maxLength": 120 },
+        "bio": { "type": "string", "maxLength": 800 },
+        "role": { "type": "string", "enum": ["founder", "editor", "contributor"] },
+        "photoUrl": { "type": "string", "maxLength": 500 },
+        "socials": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "name", "title", "bio", "role", "photoUrl", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "One of the 5 canonical editorial pillars for Fortex Insight.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "enum": ["business", "brand-design", "technology", "ai-digital-systems", "developments"] },
+        "name": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 400 },
+        "order": { "type": "number" }
+      },
+      "required": ["slug", "name", "description", "order"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Ecosystem product associated with announcements and product updates.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "minLength": 2, "maxLength": 60, "pattern": "^[a-z0-9\\-]+$" },
+        "name": { "type": "string", "maxLength": 80 },
+        "url": { "type": "string", "maxLength": 300 },
+        "description": { "type": "string", "maxLength": 300 }
+      },
+      "required": ["slug", "name", "url", "description"]
+    },
+    "Subscription": {
+      "title": "Subscription",
+      "description": "Forge Dispatch newsletter subscription containing subscriber email (strictly founder-readable).",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 160, "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$" },
+        "source": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "source", "createdAt"]
     }
   },
   "firestore": {
     "/insightComments/{commentId}": {
       "schema": { "$ref": "#/entities/InsightComment" },
-      "description": "Publicly readable, immutable essay comments keyed by unique ID."
+      "description": "Publicly readable, immutable reader comments (founder can moderate/delete)."
     },
     "/insightLikes/{likeId}": {
       "schema": { "$ref": "#/entities/InsightLike" },
-      "description": "Per-visitor essay appreciation records counted securely server-side."
+      "description": "Per-visitor essay appreciation records counted server-side."
+    },
+    "/articles/{articleSlug}": {
+      "schema": { "$ref": "#/entities/Article" },
+      "description": "Canonical articles collection. Public read restricted strictly to published articles."
+    },
+    "/articles/{articleSlug}/editorial_revisions/{revisionId}": {
+      "schema": { "$ref": "#/entities/EditorialRevision" },
+      "description": "Subcollection of editorial save/status revision records."
+    },
+    "/authors/{authorId}": {
+      "schema": { "$ref": "#/entities/Author" },
+      "description": "Public author profiles and RBAC role assignments (founder-managed)."
+    },
+    "/categories/{categorySlug}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "5 canonical editorial pillars (public read, founder write)."
+    },
+    "/products/{productSlug}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Fortex Forge ecosystem products (public read, founder write)."
+    },
+    "/subscriptions/{subscriptionId}": {
+      "schema": { "$ref": "#/entities/Subscription" },
+      "description": "Forge Dispatch newsletter emails (public create-only, founder read/delete only)."
     }
   }
 }

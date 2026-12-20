@@ -4,6 +4,7 @@ import PageShell from '@/components/layout/PageShell'
 import SectionEyebrow from '@/components/ui/SectionEyebrow'
 import ErrorBoundary from '@/components/ui/ErrorBoundary'
 import { ButtonLink } from '@/components/ui/Button'
+import { InsightAuthProvider } from '@/lib/insightAuth'
 import HomePage from '@/pages/HomePage'
 import AboutPage from '@/pages/AboutPage'
 import ServicesPage from '@/pages/ServicesPage'
@@ -11,6 +12,11 @@ import ServiceDetailPage from '@/pages/ServiceDetailPage'
 import WorkPage from '@/pages/WorkPage'
 import WorkDetailPage from '@/pages/WorkDetailPage'
 import InsightsPage from '@/pages/InsightsPage'
+import InsightsArchivePage from '@/pages/InsightsArchivePage'
+import InsightAuthorsPage from '@/pages/InsightAuthorsPage'
+import InsightDispatchPage from '@/pages/InsightDispatchPage'
+import InsightCategoryPage from '@/pages/InsightCategoryPage'
+import InsightAdminPage from '@/pages/InsightAdminPage'
 import InsightDetailPage from '@/pages/InsightDetailPage'
 import ContactPage from '@/pages/ContactPage'
 import PrivacyPage from '@/pages/PrivacyPage'
@@ -18,16 +24,22 @@ import TermsPage from '@/pages/TermsPage'
 
 // ─── App ─────────────────────────────────────────────────────────────────────
 // Root router and route table.
-// All pages wrapped in PageShell (skip link + GlobalHeader + GlobalFooter).
+// Static /insights/* routes are declared before /insights/:slug so React Router
+// always resolves archive, authors, dispatch, category, and admin cleanly.
 // ─────────────────────────────────────────────────────────────────────────────
 
-// Scrolls to top of page on every route change so navigation always starts
-// at the first section of the new page, not wherever the user was before.
 function ScrollToTop() {
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
   useEffect(() => {
+    if (hash) {
+      const target = document.getElementById(hash.slice(1))
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth' })
+        return
+      }
+    }
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
-  }, [pathname])
+  }, [pathname, hash])
   return null
 }
 
@@ -50,26 +62,36 @@ function NotFound() {
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <ScrollToTop />
-      <PageShell>
-        <ErrorBoundary>
-          <Routes>
-            <Route path="/"                element={<HomePage />}          />
-            <Route path="/about"           element={<AboutPage />}         />
-            <Route path="/services"        element={<ServicesPage />}      />
-            <Route path="/services/:slug"  element={<ServiceDetailPage />} />
-            <Route path="/work"            element={<WorkPage />}          />
-            <Route path="/work/:slug"      element={<WorkDetailPage />}    />
-            <Route path="/insights"        element={<InsightsPage />}      />
-            <Route path="/insights/:slug"  element={<InsightDetailPage />} />
-            <Route path="/contact"         element={<ContactPage />}       />
-            <Route path="/privacy"         element={<PrivacyPage />}       />
-            <Route path="/terms"           element={<TermsPage />}         />
-            <Route path="*"                element={<NotFound />}          />
-          </Routes>
-        </ErrorBoundary>
-      </PageShell>
-    </BrowserRouter>
+    <InsightAuthProvider>
+      <BrowserRouter>
+        <ScrollToTop />
+        <PageShell>
+          <ErrorBoundary>
+            <Routes>
+              <Route path="/"                          element={<HomePage />}             />
+              <Route path="/about"                     element={<AboutPage />}            />
+              <Route path="/services"                  element={<ServicesPage />}         />
+              <Route path="/services/:slug"            element={<ServiceDetailPage />}    />
+              <Route path="/work"                      element={<WorkPage />}             />
+              <Route path="/work/:slug"                element={<WorkDetailPage />}       />
+
+              {/* Fortex Insight Publication Routes */}
+              <Route path="/insights"                  element={<InsightsPage />}         />
+              <Route path="/insights/articles"         element={<InsightsArchivePage />}  />
+              <Route path="/insights/authors"          element={<InsightAuthorsPage />}   />
+              <Route path="/insights/dispatch"         element={<InsightDispatchPage />}  />
+              <Route path="/insights/category/:slug"   element={<InsightCategoryPage />}  />
+              <Route path="/insights/admin"            element={<InsightAdminPage />}     />
+              <Route path="/insights/:slug"            element={<InsightDetailPage />}    />
+
+              <Route path="/contact"                   element={<ContactPage />}          />
+              <Route path="/privacy"                   element={<PrivacyPage />}          />
+              <Route path="/terms"                     element={<TermsPage />}            />
+              <Route path="*"                          element={<NotFound />}             />
+            </Routes>
+          </ErrorBoundary>
+        </PageShell>
+      </BrowserRouter>
+    </InsightAuthProvider>
   )
 }

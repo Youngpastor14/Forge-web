@@ -1,251 +1,224 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { insights } from '@/data/insights'
+import { canonicalInsights } from '@/data/insights'
 import { FOUNDER } from '@/data/brand'
-import { useFormspree } from '@/hooks/useFormspree'
+import { INSIGHT_CATEGORIES, INSIGHT_FORMATS } from '@/data/insightTaxonomy'
+import {
+  computeCategoryCounts,
+  formatPublishedDate,
+  formatReadingTimeLabel,
+  loadPublishedArticles,
+} from '@/lib/insightCms'
 import {
   fetchAllInsightCountSummaries,
   type InsightCountSummary,
 } from '@/lib/insightsEngagement'
+import type { Insight, InsightFormat } from '@/types/content'
+import InsightSeo from '@/components/insights/InsightSeo'
+import InsightSubNav from '@/components/insights/InsightSubNav'
+import FormatBadge from '@/components/insights/FormatBadge'
+import ArticleCard from '@/components/insights/ArticleCard'
+import DispatchSignupForm from '@/components/insights/DispatchSignupForm'
 import SectionEyebrow from '@/components/ui/SectionEyebrow'
 import Reveal from '@/components/ui/Reveal'
-import { Button, ButtonLink, ButtonAnchor } from '@/components/ui/Button'
+import { Button, ButtonAnchor, ButtonLink } from '@/components/ui/Button'
 import { ForgeIcon, type IconName } from '@/components/ui/Icons'
 import { InsightEngagementMeta } from '@/components/ui/InsightEngagement'
+import heroDesktopImg from '@/assets/images/fortex_insight_hero_desktop_seamless_1797793435194.jpg'
+import heroMobileImg from '@/assets/images/fortex_insight_hero_mobile_1797793420249.jpg'
 
-// ─── InsightsPage ─────────────────────────────────────────────────────────────
-// Apple-grade editorial showcase architecture matching Work & Services:
-//   1. Hero              — Original sunlit studio photography + L->R obsidian ticker
-//   2. Featured Essay    — Clean 12-col editorial spotlight (zero glass boxes)
-//   3. Editorial Archive — Zero-pill segmented filter + hairline search + 6-card grid
-//   4. Reading Tracks    — Hairline 4-discipline directory wired to live filters
-//   5. Founder & Dispatch— Unified Founder note + Formspree Forge Dispatch showcase
-// ─────────────────────────────────────────────────────────────────────────────
+// ─── InsightsPage — Fortex Insight Hybrid Publication Homepage ───────────────
+// Flow:
+//   1. Hero                 — "Ideas. Perspectives. Developments." + studio photography
+//   2. Featured Story       — Flagship 12-col editorial spotlight
+//   3. Latest Publications  — Format filter pills + paginated grid ("Load More")
+//   4. Explore Categories   — 5 Editorial Pillars with exact dynamic published counts
+//   5. Editor's Picks       — Curated high-signal essays
+//   6. From the Founder     — Ayobami Egbewole note + About Fortex Insight anchor
+//   7. Forge Dispatch       — Obsidian newsletter showcase (Firestore subscriptions)
+// ──────────────────────────────────────────────────────────────────────────────
 
-const INSIGHTS_TICKER_ITEMS = [
-  'BRAND STRATEGY',
-  'POSITIONING',
-  'VISUAL SYSTEMS',
-  'DIGITAL AUTHORITY',
-  'FOUNDER THINKING',
+const TICKER_ITEMS = [
+  'BUSINESS & ENTREPRENEURSHIP',
+  'BRAND & DESIGN',
+  'TECHNOLOGY & INNOVATION',
+  'AI & DIGITAL SYSTEMS',
+  'COMPANY & PRODUCT DEVELOPMENTS',
 ] as const
 
-const DISCIPLINE_TABS = [
-  'All',
-  'Brand Strategy',
-  'Visual Identity',
-  'Digital & Web',
-  'Founder Growth',
-] as const
-
-type DisciplineTab = (typeof DISCIPLINE_TABS)[number]
-
-const READING_TRACKS: {
-  num: string
-  tab: Exclude<DisciplineTab, 'All'>
-  title: string
-  desc: string
-  icon: IconName
-}[] = [
-  {
-    num: '01',
-    tab: 'Brand Strategy',
-    title: 'Brand Strategy',
-    desc: 'Sharpen market positioning so qualified buyers immediately understand your standard.',
-    icon: 'target',
-  },
-  {
-    num: '02',
-    tab: 'Visual Identity',
-    title: 'Visual Identity',
-    desc: 'Turn positioning into typography, systems, and aesthetic restraint that compound trust.',
-    icon: 'sparkles',
-  },
-  {
-    num: '03',
-    tab: 'Digital & Web',
-    title: 'Digital & Web',
-    desc: 'Structure websites and interfaces that win conviction before the first sales conversation.',
-    icon: 'monitor',
-  },
-  {
-    num: '04',
-    tab: 'Founder Growth',
-    title: 'Founder Growth',
-    desc: 'Translate brand authority into pricing power, cleaner pipeline fit, and durable margin.',
-    icon: 'trending',
-  },
-]
-
-const DISPATCH_STANDARDS: { icon: IconName; title: string; desc: string }[] = [
-  { icon: 'file', title: 'Actionable Frameworks', desc: 'Practical principles built for active founders.' },
-  { icon: 'book', title: 'Strategy & Systems', desc: 'Positioning, identity craft, and digital conversion.' },
-  { icon: 'users', title: 'Founder Perspective', desc: 'Field notes directly from studio engagements.' },
-  { icon: 'chart', title: 'Considered Cadence', desc: 'Sent only when an essay merits your inbox.' },
-]
-
-const featured = insights.find((i) => i.isFeatured) ?? insights[0]
-
-function matchesDisciplineTab(articleId: string, category: string, tab: DisciplineTab): boolean {
-  if (tab === 'All') return true
-  if (tab === 'Brand Strategy') {
-    return category === 'brand-strategy' || articleId === 'redesign-without-strategy'
-  }
-  if (tab === 'Visual Identity') {
-    return category === 'visual-identity' || articleId === 'redesign-without-strategy'
-  }
-  if (tab === 'Digital & Web') {
-    return (
-      articleId === 'the-first-five-seconds-above-the-fold' ||
-      articleId === 'speed-is-perception' ||
-      articleId === 'designing-for-mobile-first-executives' ||
-      articleId === 'website-conviction-before-call' ||
-      articleId === 'the-trust-deficit'
-    )
-  }
-  if (tab === 'Founder Growth') {
-    return category === 'growth' || articleId === 'what-positioning-actually-is'
-  }
-  return true
+const CATEGORY_ICONS: Record<string, IconName> = {
+  business: 'trending',
+  'brand-design': 'sparkles',
+  technology: 'monitor',
+  'ai-digital-systems': 'code',
+  developments: 'rocket',
 }
 
+const DISPATCH_STANDARDS: { icon: IconName; title: string; desc: string }[] = [
+  { icon: 'file', title: 'Actionable Frameworks', desc: 'Practical ideas built for active operators.' },
+  { icon: 'book', title: 'Five Editorial Pillars', desc: 'Business, design, tech, AI systems, and news.' },
+  { icon: 'users', title: 'Direct From Builders', desc: 'Field notes from Fortex Forge engagements.' },
+  { icon: 'chart', title: 'Considered Cadence', desc: 'Sent only when an issue earns your inbox.' },
+]
+
+const PAGE_SIZE = 6
+
 export default function InsightsPage() {
-  const [activeTab, setActiveTab] = useState<DisciplineTab>('All')
-  const [searchQuery, setSearchQuery] = useState('')
-  const [dispatchEmail, setDispatchEmail] = useState('')
-  const [dispatchError, setDispatchError] = useState<string | null>(null)
-  const [formspreeState, submitDispatch] = useFormspree('myekkzkz')
+  const [articles, setArticles] = useState<Insight[]>(canonicalInsights)
+  const [activeFormat, setActiveFormat] = useState<InsightFormat | 'all'>('all')
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
   const [countsBySlug, setCountsBySlug] = useState<Record<string, InsightCountSummary>>({})
 
   useEffect(() => {
     let active = true
-    fetchAllInsightCountSummaries(insights.map((item) => item.id))
-      .then((summaries) => {
-        if (active) setCountsBySlug(summaries)
+    loadPublishedArticles()
+      .then((list) => {
+        if (active && list.length > 0) setArticles(list)
       })
       .catch(() => {
-        // Non-blocking fallback on archive index
+        // Keep bundled canonical articles visible immediately
       })
     return () => {
       active = false
     }
   }, [])
 
-  const handleTrackSelect = (tab: Exclude<DisciplineTab, 'All'>) => {
-    setActiveTab(tab)
-    setSearchQuery('')
-    document.getElementById('latest-perspectives')?.scrollIntoView({ behavior: 'smooth' })
-  }
-
-  const handleDispatchSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    const trimmed = dispatchEmail.trim()
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
-      setDispatchError('Please enter a valid email address.')
-      return
+  useEffect(() => {
+    let active = true
+    fetchAllInsightCountSummaries(articles.map((item) => item.id))
+      .then((summaries) => {
+        if (active) setCountsBySlug(summaries)
+      })
+      .catch(() => {
+        // Non-blocking fallback
+      })
+    return () => {
+      active = false
     }
-    setDispatchError(null)
-    await submitDispatch({
-      email: trimmed,
-      _subject: 'Fortex Forge — Insights Dispatch Subscription',
-      source: 'Insights Page Newsletter',
-    })
+  }, [articles])
+
+  const featured = useMemo(
+    () => articles.find((a) => a.isFeatured) ?? articles[0],
+    [articles]
+  )
+
+  const categoryCounts = useMemo(
+    () => computeCategoryCounts(articles),
+    [articles]
+  )
+
+  const filteredLatest = useMemo(() => {
+    if (activeFormat === 'all') return articles
+    return articles.filter((a) => a.format === activeFormat)
+  }, [articles, activeFormat])
+
+  const visibleLatest = filteredLatest.slice(0, visibleCount)
+  const hasMoreLatest = visibleCount < filteredLatest.length
+
+  const editorsPicks = useMemo(() => {
+    const picked = articles.filter((a) => a.isEditorsPick && a.id !== featured?.id)
+    if (picked.length >= 3) return picked.slice(0, 3)
+    const fallback = articles.filter((a) => a.id !== featured?.id && !picked.includes(a))
+    return [...picked, ...fallback].slice(0, 3)
+  }, [articles, featured])
+
+  const handleFormatChange = (format: InsightFormat | 'all') => {
+    setActiveFormat(format)
+    setVisibleCount(PAGE_SIZE)
   }
-
-  const filteredArticles = insights.filter((article) => {
-    const q = searchQuery.trim().toLowerCase()
-    const matchesSearch =
-      !q ||
-      article.title.toLowerCase().includes(q) ||
-      article.excerpt.toLowerCase().includes(q) ||
-      article.categoryLabel.toLowerCase().includes(q)
-
-    return matchesDisciplineTab(article.id, article.category, activeTab) && matchesSearch
-  })
 
   return (
     <>
+      <InsightSeo
+        title="Fortex Insight — Ideas. Perspectives. Developments."
+        description="The official publication of Fortex Forge. Explore the ideas shaping business, the technologies changing industries, and the developments moving things forward."
+        canonicalPath="/insights"
+      />
+
+      <InsightSubNav />
+
       {/* ════════════════════════════════════════════════════════════════════
-          1. HERO — ORIGINAL STUDIO SCENE WITH HIGH-CONTRAST OBSIDIAN TICKER
+          1. HERO — HYBRID PUBLICATION POSITIONING
       ════════════════════════════════════════════════════════════════════ */}
       <section
-        className="relative min-h-[560px] h-[calc(100svh-64px)] sm:h-[calc(100svh-72px)] max-h-[760px] lg:max-h-[800px] flex flex-col justify-between border-b border-forge-border overflow-hidden bg-white"
+        className="relative min-h-[490px] sm:min-h-[540px] h-[calc(100svh-142px)] sm:h-[calc(100svh-124px)] max-h-[680px] lg:max-h-[720px] flex flex-col justify-between border-b border-forge-border overflow-hidden bg-white"
         aria-labelledby="insights-hero-heading"
       >
+        {/* Seamless Editorial Architectural Backdrop (Zero Text, Zero Clutter) */}
         <div
           className="absolute inset-0 pointer-events-none select-none z-0 overflow-hidden"
           aria-hidden="true"
         >
           <img
-            src="/assets/insights/01-hero-mobile.webp"
+            src={heroMobileImg}
             alt=""
-            className="lg:hidden w-full h-full object-cover object-[50%_78%]"
+            className="lg:hidden w-full h-full object-cover object-[50%_100%]"
             fetchPriority="high"
             loading="eager"
             decoding="async"
           />
           <img
-            src="/assets/insights/01-hero.webp"
+            src={heroDesktopImg}
             alt=""
-            className="hidden lg:block w-full h-full object-cover object-[center_64%]"
+            className="hidden lg:block w-full h-full object-cover object-[right_center]"
             fetchPriority="high"
             loading="eager"
             decoding="async"
           />
-          {/* Mobile top-window scrim leaving desk & wall typography crisp below */}
+          {/* Mobile top luminance veil ensuring effortless typography legibility */}
           <div
             className="lg:hidden absolute inset-0"
             style={{
               background:
-                'linear-gradient(180deg, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.72) 28%, rgba(255,255,255,0.08) 45%, transparent 62%)',
+                'linear-gradient(180deg, rgba(255,255,255,0.96) 0%, rgba(255,255,255,0.9) 34%, rgba(255,255,255,0.42) 52%, rgba(255,255,255,0) 68%)',
             }}
           />
-          {/* Desktop upper-left window scrim protecting slat wall art & stacked books */}
+          {/* Desktop horizontal gallery-white fade preserving the glass sculpture on the right */}
           <div
             className="hidden lg:block absolute inset-0"
             style={{
               background:
-                'radial-gradient(ellipse 46% 58% at 18% 30%, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.62) 54%, rgba(255,255,255,0) 100%)',
+                'linear-gradient(90deg, rgba(255,255,255,0.96) 0%, rgba(255,255,255,0.9) 36%, rgba(255,255,255,0.52) 54%, rgba(255,255,255,0.08) 70%, rgba(255,255,255,0) 82%)',
             }}
           />
         </div>
 
-        <div className="container-standard relative z-10 w-full flex-1 flex flex-col justify-start items-center lg:items-start text-center lg:text-left pt-5 sm:pt-7 lg:pt-10 xl:pt-12 pb-4 sm:pb-6 lg:pb-8">
-          <div className="max-w-md lg:max-w-[420px] xl:max-w-[445px] w-full flex flex-col items-center lg:items-start">
+        <div className="container-standard relative z-10 w-full flex-1 flex flex-col justify-start lg:justify-center items-center lg:items-start text-center lg:text-left pt-8 sm:pt-10 lg:pt-0 pb-6 lg:pb-0">
+          <div className="max-w-lg lg:max-w-[540px] w-full flex flex-col items-center lg:items-start">
             <div className="hero-enter-1">
-              <SectionEyebrow tone="blue" center className="lg:justify-start lg:text-left mb-2 sm:mb-2.5">
-                INSIGHTS
+              <SectionEyebrow tone="blue" center className="lg:justify-start lg:text-left mb-3 sm:mb-3.5">
+                The official publication of Fortex Forge.
               </SectionEyebrow>
             </div>
 
             <h1
               id="insights-hero-heading"
-              className="hero-enter-2 font-display text-[1.75rem] sm:text-4xl lg:text-[2.85rem] xl:text-[3.2rem] font-bold tracking-[-0.03em] text-forge-ink leading-[1.08] mb-2.5 sm:mb-3.5 text-balance"
+              className="hero-enter-2 font-display text-[2rem] sm:text-4xl lg:text-[3.25rem] xl:text-[3.65rem] font-bold tracking-[-0.032em] text-forge-ink leading-[1.05] mb-3.5 sm:mb-4 text-balance"
             >
-              Ideas for a clearer,{' '}
-              <span className="text-forge-blue">stronger tomorrow.</span>
+              Ideas. Perspectives.{' '}
+              <span className="text-forge-blue">Developments.</span>
             </h1>
 
-            <p className="hero-enter-3 text-[13.5px] sm:text-[15px] lg:text-[16px] text-forge-secondary max-w-[330px] sm:max-w-md lg:max-w-[395px] mb-3.5 sm:mb-5 leading-relaxed">
-              Practical thinking on brand positioning, visual craft, and digital authority for ambitious founders.
+            <p className="hero-enter-3 text-[14.5px] sm:text-[16px] lg:text-[17.5px] text-forge-secondary max-w-[340px] sm:max-w-md lg:max-w-[465px] mb-6 sm:mb-7 leading-[1.6]">
+              Explore the ideas shaping business, the technologies changing industries, and the developments moving things forward.
             </p>
 
-            <div className="hero-enter-4 flex flex-nowrap items-center justify-center lg:justify-start gap-2.5 sm:gap-3">
+            <div className="hero-enter-4 flex flex-wrap items-center justify-center lg:justify-start gap-2.5 sm:gap-3">
               <ButtonAnchor
-                href="#latest-perspectives"
+                href="#latest-publications"
                 variant="primary"
                 size="md"
-                className="px-4 py-2 text-xs sm:text-sm sm:px-6 sm:py-3 whitespace-nowrap"
+                className="px-5 py-2.5 text-xs sm:text-sm sm:px-6 sm:py-3 whitespace-nowrap"
               >
-                Explore Essays <span aria-hidden="true">↓</span>
+                Explore Articles <span aria-hidden="true">↓</span>
               </ButtonAnchor>
               <ButtonLink
-                to={featured.href}
+                to="/insights/articles"
                 variant="ghost"
                 size="md"
-                className="bg-white/95 backdrop-blur-sm px-4 py-2 text-xs sm:text-sm sm:px-6 sm:py-3 whitespace-nowrap"
+                className="bg-white/95 backdrop-blur-sm border-forge-border hover:border-forge-ink/25 px-5 py-2.5 text-xs sm:text-sm sm:px-6 sm:py-3 whitespace-nowrap tabular-nums"
               >
-                Read Featured Essay
+                Full Archive ({articles.length})
               </ButtonLink>
             </div>
           </div>
@@ -259,9 +232,9 @@ export default function InsightsPage() {
           <div className="flex w-max animate-marquee-ltr">
             {[0, 1].map((dup) => (
               <div key={dup} className="flex items-center gap-8 sm:gap-12 pr-8 sm:pr-12">
-                {INSIGHTS_TICKER_ITEMS.map((item) => (
+                {TICKER_ITEMS.map((item) => (
                   <span key={`${dup}-${item}`} className="inline-flex items-center gap-8 sm:gap-12">
-                    <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-white/80 whitespace-nowrap">
+                    <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-white/80 whitespace-nowrap">
                       {item}
                     </span>
                     <span className="w-1.5 h-1.5 rounded-full bg-forge-blue shrink-0" />
@@ -274,283 +247,221 @@ export default function InsightsPage() {
       </section>
 
       {/* ════════════════════════════════════════════════════════════════════
-          2. FEATURED ESSAY SPOTLIGHT
+          2. FEATURED STORY
       ════════════════════════════════════════════════════════════════════ */}
-      <section
-        id="featured-insight"
-        className="py-20 sm:py-24 bg-forge-canvas border-b border-forge-border"
-        aria-labelledby="featured-insight-heading"
-      >
-        <div className="container-standard">
-          <Reveal>
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
-              <div>
-                <SectionEyebrow tone="blue" className="mb-3">
-                  FEATURED ESSAY
-                </SectionEyebrow>
-                <h2
-                  id="featured-insight-heading"
-                  className="font-display text-3xl sm:text-4xl font-bold text-forge-ink tracking-[-0.025em]"
-                >
-                  Start with our flagship thesis.
-                </h2>
-              </div>
-              <p className="text-sm text-forge-muted max-w-sm leading-relaxed">
-                Fifteen long-form essays written for founders building high-trust companies.
-              </p>
-            </div>
-          </Reveal>
-
-          <Reveal delay={70}>
-            <Link
-              to={featured.href}
-              className="group grid grid-cols-1 lg:grid-cols-12 rounded-2xl overflow-hidden border border-forge-border bg-forge-surface shadow-card hover:shadow-elevated transition-all duration-standard ease-forge"
-            >
-              <div className="lg:col-span-6 aspect-[4/3] lg:aspect-auto lg:min-h-[420px] bg-forge-container overflow-hidden">
-                <img
-                  src={featured.coverImage}
-                  alt={featured.title}
-                  className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500 ease-forge"
-                  loading="eager"
-                  decoding="async"
-                />
-              </div>
-
-              <div className="lg:col-span-6 p-7 sm:p-10 lg:p-12 flex flex-col justify-between">
+      {featured && (
+        <section
+          id="featured-story"
+          className="py-16 sm:py-24 bg-forge-canvas border-b border-forge-border"
+          aria-labelledby="featured-story-heading"
+        >
+          <div className="container-standard">
+            <Reveal>
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
                 <div>
-                  <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-forge-blue mb-4">
-                    <span>{featured.categoryLabel}</span>
-                    <span aria-hidden="true" className="text-forge-muted">·</span>
-                    <span className="text-forge-muted">{featured.readTime}</span>
-                  </div>
+                  <SectionEyebrow tone="blue" className="mb-3">
+                    FEATURED STORY
+                  </SectionEyebrow>
+                  <h2
+                    id="featured-story-heading"
+                    className="font-display text-3xl sm:text-4xl font-bold text-forge-ink tracking-[-0.025em]"
+                  >
+                    Start with our flagship thesis.
+                  </h2>
+                </div>
+                <p className="text-sm text-forge-muted max-w-sm leading-relaxed tabular-nums">
+                  {articles.length} published {articles.length === 1 ? 'piece' : 'pieces'} across five editorial pillars.
+                </p>
+              </div>
+            </Reveal>
 
-                  <h3 className="font-display text-2xl sm:text-3xl lg:text-[2.1rem] font-bold text-forge-ink tracking-[-0.025em] leading-[1.15] mb-4 group-hover:text-forge-blue transition-colors">
-                    {featured.title}
-                  </h3>
-
-                  <p className="text-sm sm:text-base text-forge-secondary leading-relaxed">
-                    {featured.excerpt}
-                  </p>
+            <Reveal delay={70}>
+              <Link
+                to={`/insights/${featured.id}`}
+                className="group grid grid-cols-1 lg:grid-cols-12 rounded-2xl overflow-hidden border border-forge-border bg-forge-surface shadow-card hover:shadow-elevated transition-all duration-standard ease-forge"
+              >
+                <div className="lg:col-span-6 aspect-[16/10] lg:aspect-auto lg:min-h-[420px] bg-forge-container overflow-hidden">
+                  <img
+                    src={featured.coverImage}
+                    alt={featured.coverAlt || featured.title}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500 ease-forge"
+                    loading="eager"
+                    decoding="async"
+                  />
                 </div>
 
-                <div className="pt-6 mt-8 border-t border-forge-border flex flex-wrap items-center justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    <img
-                      src={featured.author.avatarSrc ?? FOUNDER.portraitSrc}
-                      alt={featured.author.name}
-                      className="w-10 h-10 rounded-full object-cover object-top border border-forge-border shrink-0"
-                    />
-                    <div>
-                      <div className="text-sm font-semibold text-forge-ink">{featured.author.name}</div>
-                      <div className="text-xs text-forge-muted">
-                        <time dateTime={featured.publishedAt}>
-                          {new Date(featured.publishedAt).toLocaleDateString('en-GB', {
-                            day: 'numeric',
-                            month: 'short',
-                            year: 'numeric',
-                          })}
+                <div className="lg:col-span-6 p-7 sm:p-10 lg:p-12 flex flex-col justify-between">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2.5 mb-4">
+                      <FormatBadge format={featured.format} />
+                      <span className="text-xs font-medium text-forge-blue">
+                        {featured.categoryLabel}
+                      </span>
+                      <span aria-hidden="true" className="text-forge-muted text-xs">·</span>
+                      <span className="text-xs text-forge-muted tabular-nums">
+                        {formatReadingTimeLabel(featured.readingTime, featured.readTime)}
+                      </span>
+                    </div>
+
+                    <h3 className="font-display text-2xl sm:text-3xl lg:text-[2.1rem] font-bold text-forge-ink tracking-[-0.025em] leading-[1.15] mb-4 group-hover:text-forge-blue transition-colors">
+                      {featured.title}
+                    </h3>
+
+                    <p className="text-sm sm:text-base text-forge-secondary leading-relaxed">
+                      {featured.excerpt}
+                    </p>
+                  </div>
+
+                  <div className="pt-6 mt-8 border-t border-forge-border flex flex-wrap items-center justify-between gap-4">
+                    <div className="flex items-center gap-3">
+                      <img
+                        src={featured.author.avatarSrc ?? FOUNDER.portraitSrc}
+                        alt={featured.author.name}
+                        className="w-10 h-10 rounded-full object-cover object-top border border-forge-border shrink-0"
+                      />
+                      <div>
+                        <div className="text-sm font-semibold text-forge-ink">{featured.author.name}</div>
+                        <time dateTime={featured.publishedAt} className="text-xs text-forge-muted">
+                          {formatPublishedDate(featured.publishedAt, 'long')}
                         </time>
                       </div>
                     </div>
-                  </div>
 
-                  <div className="flex items-center gap-4">
-                    {countsBySlug[featured.id] && (
-                      <InsightEngagementMeta
-                        likesCount={countsBySlug[featured.id].likesCount}
-                        commentsCount={countsBySlug[featured.id].commentsCount}
-                      />
-                    )}
-                    <span className="inline-flex items-center gap-2 text-sm font-semibold text-forge-blue group-hover:translate-x-0.5 transition-transform">
-                      Read Full Essay <span aria-hidden="true">→</span>
-                    </span>
+                    <div className="flex items-center gap-4">
+                      {countsBySlug[featured.id] && (
+                        <InsightEngagementMeta
+                          likesCount={countsBySlug[featured.id].likesCount}
+                          commentsCount={countsBySlug[featured.id].commentsCount}
+                        />
+                      )}
+                      <span className="inline-flex items-center gap-2 text-sm font-semibold text-forge-blue group-hover:translate-x-0.5 transition-transform">
+                        Read Story <span aria-hidden="true">→</span>
+                      </span>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </Link>
-          </Reveal>
-        </div>
-      </section>
+              </Link>
+            </Reveal>
+          </div>
+        </section>
+      )}
 
       {/* ════════════════════════════════════════════════════════════════════
-          3. EDITORIAL ARCHIVE — ZERO-PILL SEGMENTED FILTER + SEARCH + 6 ESSAYS
+          3. LATEST PUBLICATIONS (FORMAT FILTERS + PAGINATED LOAD MORE)
       ════════════════════════════════════════════════════════════════════ */}
       <section
-        id="latest-perspectives"
-        className="py-20 sm:py-28 bg-forge-surface border-b border-forge-border"
-        aria-labelledby="latest-heading"
+        id="latest-publications"
+        className="py-16 sm:py-24 bg-forge-surface border-b border-forge-border"
+        aria-labelledby="latest-publications-heading"
       >
         <div className="container-standard">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-10 gap-6">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-8 gap-6">
             <div>
               <SectionEyebrow tone="blue" className="mb-3">
-                EDITORIAL ARCHIVE
+                LATEST PUBLICATIONS
               </SectionEyebrow>
               <h2
-                id="latest-heading"
-                className="font-display text-3xl sm:text-4xl lg:text-[2.6rem] font-bold text-forge-ink tracking-[-0.025em] leading-[1.12]"
+                id="latest-publications-heading"
+                className="font-display text-3xl sm:text-4xl font-bold text-forge-ink tracking-[-0.025em] leading-[1.12]"
               >
-                Thinking designed to{' '}
-                <span className="text-forge-blue">sharpen execution.</span>
+                Insights, perspectives &amp;{' '}
+                <span className="text-forge-blue">official dispatches.</span>
               </h2>
             </div>
-            <p className="text-forge-secondary text-sm sm:text-base max-w-md leading-relaxed">
-              Practical perspectives on brand clarity, digital product craft, and commercial authority.
-            </p>
+
+            <Link
+              to="/insights/articles"
+              className="text-sm font-semibold text-forge-blue hover:underline whitespace-nowrap shrink-0 self-start lg:self-auto"
+            >
+              Browse Full Archive <span aria-hidden="true">↗</span>
+            </Link>
           </div>
 
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-10 pb-6 border-b border-forge-border">
+          {/* Interactive Format Filter Pills */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-9 pb-6 border-b border-forge-border">
             <div
-              className="flex flex-wrap items-center gap-2 self-start"
+              className="flex flex-wrap items-center gap-2"
               role="group"
-              aria-label="Filter essays by discipline"
+              aria-label="Filter publications by format"
             >
-              {DISCIPLINE_TABS.map((tab) => {
-                const isActive = activeTab === tab
+              <button
+                type="button"
+                onClick={() => handleFormatChange('all')}
+                aria-pressed={activeFormat === 'all'}
+                className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold border transition-colors whitespace-nowrap min-h-[40px] ${
+                  activeFormat === 'all'
+                    ? 'bg-forge-ink border-forge-ink text-white'
+                    : 'bg-forge-canvas border-forge-border text-forge-secondary hover:text-forge-ink hover:border-forge-ink/30'
+                }`}
+              >
+                All Formats
+              </button>
+
+              {INSIGHT_FORMATS.map((fmt) => {
+                const isActive = activeFormat === fmt.slug
                 return (
                   <button
-                    key={tab}
+                    key={fmt.slug}
                     type="button"
-                    onClick={() => setActiveTab(tab)}
-                    className={`px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold border transition-all duration-fast whitespace-nowrap ${
+                    onClick={() => handleFormatChange(fmt.slug)}
+                    aria-pressed={isActive}
+                    className={`px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold border transition-colors whitespace-nowrap min-h-[40px] ${
                       isActive
-                        ? 'bg-forge-ink border-forge-ink text-white shadow-subtle'
+                        ? 'bg-forge-ink border-forge-ink text-white'
                         : 'bg-forge-canvas border-forge-border text-forge-secondary hover:text-forge-ink hover:border-forge-ink/30'
                     }`}
-                    aria-pressed={isActive}
                   >
-                    {tab}
+                    {fmt.shortLabel}
                   </button>
                 )
               })}
             </div>
 
-            <div className="flex items-center justify-between sm:justify-end gap-4 w-full lg:w-auto">
-              <div className="relative flex-1 sm:w-64 lg:w-72">
-                <label htmlFor="insights-search" className="sr-only">
-                  Search essays
-                </label>
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-forge-muted">
-                  <ForgeIcon name="search" className="w-4 h-4" />
-                </div>
-                <input
-                  id="insights-search"
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search essays or topics..."
-                  className="w-full pl-10 pr-9 py-2.5 bg-forge-canvas text-forge-ink placeholder:text-forge-muted rounded-xl border border-forge-border text-xs sm:text-sm focus:outline-none focus:border-forge-blue focus:ring-2 focus:ring-forge-blue/15"
-                />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery('')}
-                    aria-label="Clear search query"
-                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-forge-muted hover:text-forge-ink"
-                  >
-                    <ForgeIcon name="cross" className="w-3.5 h-3.5" />
-                  </button>
-                )}
-              </div>
-
-              <span className="text-xs font-mono uppercase tracking-wider text-forge-muted tabular-nums whitespace-nowrap shrink-0">
-                {filteredArticles.length} {filteredArticles.length === 1 ? 'Essay' : 'Essays'}
-              </span>
-            </div>
+            <span className="text-xs font-mono uppercase tracking-wider text-forge-muted tabular-nums whitespace-nowrap shrink-0">
+              Showing {visibleLatest.length} of {filteredLatest.length}
+            </span>
           </div>
 
-          {filteredArticles.length > 0 ? (
-            <div
-              key={`${activeTab}-${searchQuery}`}
-              className={`grid gap-7 ${
-                filteredArticles.length > 0 && filteredArticles.length % 3 === 0
-                  ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3'
-                  : filteredArticles.length === 1
-                    ? 'grid-cols-1 max-w-xl'
-                    : 'grid-cols-1 md:grid-cols-2'
-              }`}
-            >
-              {filteredArticles.map((article, idx) => (
-                <Link
-                  key={article.id}
-                  to={article.href}
-                  style={{ animationDelay: `${Math.min(idx, 5) * 50}ms` }}
-                  className="animate-fade-up group flex flex-col bg-forge-canvas rounded-2xl overflow-hidden border border-forge-border shadow-card hover:shadow-elevated transition-all duration-standard ease-forge hover:-translate-y-1"
-                >
-                  <div className="aspect-[16/9] overflow-hidden bg-forge-container">
-                    <img
-                      src={article.coverImage}
-                      alt={article.title}
-                      className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500 ease-forge"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </div>
-
-                  <div className="p-6 flex flex-col flex-1 justify-between">
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-forge-muted mb-2.5">
-                        <span className="font-mono font-bold uppercase tracking-wider text-forge-blue">
-                          {article.categoryLabel}
-                        </span>
-                        <span aria-hidden="true">·</span>
-                        <span className="tabular-nums">{article.readTime}</span>
-                        <span aria-hidden="true">·</span>
-                        <time dateTime={article.publishedAt}>
-                          {new Date(article.publishedAt).toLocaleDateString('en-GB', {
-                            month: 'short',
-                            year: 'numeric',
-                          })}
-                        </time>
-                      </div>
-
-                      <h3 className="font-display text-lg sm:text-xl font-bold text-forge-ink tracking-[-0.02em] mb-2.5 leading-snug group-hover:text-forge-blue transition-colors">
-                        {article.title}
-                      </h3>
-
-                      <p className="text-sm text-forge-secondary line-clamp-3 leading-relaxed mb-6">
-                        {article.excerpt}
-                      </p>
-                    </div>
-
-                    <div className="pt-4 border-t border-forge-border flex items-center justify-between gap-2 text-xs font-semibold">
-                      <span className="text-forge-muted truncate">{article.author.name}</span>
-                      <div className="flex items-center gap-3.5 shrink-0">
-                        {countsBySlug[article.id] && (
-                          <InsightEngagementMeta
-                            likesCount={countsBySlug[article.id].likesCount}
-                            commentsCount={countsBySlug[article.id].commentsCount}
-                          />
-                        )}
-                        <span className="text-forge-ink group-hover:text-forge-blue transition-colors whitespace-nowrap">
-                          Read Essay <span aria-hidden="true">↗</span>
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          ) : (
-            <div className="py-16 text-center bg-forge-canvas rounded-2xl border border-forge-border p-8 max-w-xl mx-auto shadow-card">
-              <div className="w-11 h-11 rounded-xl bg-forge-surface border border-forge-border flex items-center justify-center mx-auto mb-4 text-forge-muted">
-                <ForgeIcon name="search" className="w-5 h-5" />
+          {visibleLatest.length > 0 ? (
+            <>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+                {visibleLatest.map((article, idx) => (
+                  <ArticleCard
+                    key={article.id}
+                    article={article}
+                    engagement={countsBySlug[article.id]}
+                    index={idx}
+                  />
+                ))}
               </div>
-              <h3 className="font-display font-bold text-lg text-forge-ink mb-2">No essays match that filter</h3>
+
+              {hasMoreLatest && (
+                <div className="mt-12 flex flex-col sm:flex-row items-center justify-center gap-3">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="md"
+                    onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+                  >
+                    Load More Publications ({filteredLatest.length - visibleCount} remaining)
+                  </Button>
+                  <ButtonLink to="/insights/articles" variant="text">
+                    Search Full Archive →
+                  </ButtonLink>
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="py-14 text-center bg-forge-canvas rounded-2xl border border-forge-border p-8 max-w-xl mx-auto">
+              <h3 className="font-display font-bold text-lg text-forge-ink mb-2">
+                No {INSIGHT_FORMATS.find((f) => f.slug === activeFormat)?.shortLabel} entries yet
+              </h3>
               <p className="text-sm text-forge-secondary mb-6 leading-relaxed">
-                {searchQuery
-                  ? `No published essays matched "${searchQuery}". Try another keyword or reset filters.`
-                  : 'No articles found in this discipline.'}
+                New announcements and product updates appear here as soon as they are published from the editorial desk.
               </p>
-              <Button
-                variant="inverse"
-                size="sm"
-                onClick={() => {
-                  setSearchQuery('')
-                  setActiveTab('All')
-                }}
-              >
-                Reset filters
+              <Button variant="inverse" size="sm" onClick={() => handleFormatChange('all')}>
+                View All Formats
               </Button>
             </div>
           )}
@@ -558,70 +469,66 @@ export default function InsightsPage() {
       </section>
 
       {/* ════════════════════════════════════════════════════════════════════
-          4. DISCIPLINE READING INDEX — CLEAN HAIRLINE MATRIX (ZERO IMAGE CLONING)
+          4. EXPLORE CATEGORIES — 5 EDITORIAL PILLARS (DYNAMIC COUNTS)
       ════════════════════════════════════════════════════════════════════ */}
       <section
-        id="topics"
-        className="py-20 sm:py-24 bg-forge-canvas border-b border-forge-border"
-        aria-labelledby="topics-heading"
+        id="explore-categories"
+        className="py-16 sm:py-24 bg-forge-canvas border-b border-forge-border"
+        aria-labelledby="categories-heading"
       >
         <div className="container-standard">
           <Reveal>
             <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-12 gap-6">
               <div>
                 <SectionEyebrow tone="blue" className="mb-3">
-                  READING TRACKS
+                  EXPLORE CATEGORIES
                 </SectionEyebrow>
                 <h2
-                  id="topics-heading"
+                  id="categories-heading"
                   className="font-display text-3xl sm:text-4xl font-bold text-forge-ink tracking-[-0.025em] leading-[1.12]"
                 >
-                  Choose the discipline{' '}
-                  <span className="text-forge-blue">closest to your stage.</span>
+                  Five pillars covering{' '}
+                  <span className="text-forge-blue">what we build &amp; learn.</span>
                 </h2>
               </div>
               <p className="text-forge-secondary text-sm sm:text-base max-w-md leading-relaxed">
-                Select a track to jump directly to focused essays inside the editorial archive.
+                Every piece belongs to one primary pillar so counts always match the live published archive.
               </p>
             </div>
           </Reveal>
 
           <Reveal delay={60}>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 border border-forge-border rounded-2xl bg-forge-surface overflow-hidden divide-y md:divide-y-0 md:divide-x divide-forge-border">
-              {READING_TRACKS.map((track) => {
-                const trackCount = insights.filter((article) =>
-                  matchesDisciplineTab(article.id, article.category, track.tab)
-                ).length
-
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 border border-forge-border rounded-2xl bg-forge-surface overflow-hidden divide-y sm:divide-y-0 sm:divide-x divide-forge-border">
+              {INSIGHT_CATEGORIES.map((cat) => {
+                const count = categoryCounts[cat.slug] ?? 0
                 return (
-                  <button
-                    key={track.num}
-                    type="button"
-                    onClick={() => handleTrackSelect(track.tab)}
-                    className="group text-left p-7 flex flex-col justify-between hover:bg-forge-canvas transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forge-blue focus-visible:ring-inset"
+                  <Link
+                    key={cat.slug}
+                    to={`/insights/category/${cat.slug}`}
+                    className="group p-6 flex flex-col justify-between hover:bg-forge-canvas transition-colors"
                   >
                     <div>
-                      <div className="flex items-center justify-between mb-5">
-                        <div className="w-9 h-9 rounded-lg bg-forge-canvas border border-forge-border text-forge-blue flex items-center justify-center group-hover:bg-forge-blue group-hover:text-white group-hover:border-forge-blue transition-colors">
-                          <ForgeIcon name={track.icon} className="w-4 h-4" />
+                      <div className="flex items-center justify-between gap-2 mb-5">
+                        <div className="w-9 h-9 rounded-lg bg-forge-canvas border border-forge-border text-forge-blue flex items-center justify-center group-hover:bg-forge-blue group-hover:text-white group-hover:border-forge-blue transition-colors shrink-0">
+                          <ForgeIcon name={CATEGORY_ICONS[cat.slug] ?? 'file'} className="w-4 h-4" />
                         </div>
-                        <span className="text-xs font-mono font-bold text-forge-muted tabular-nums">
-                          {track.num} · {trackCount} {trackCount === 1 ? 'Essay' : 'Essays'}
+                        <span className="text-[11px] font-mono font-bold text-forge-muted tabular-nums">
+                          0{cat.order} · {count}
                         </span>
                       </div>
 
-                      <h3 className="font-display text-lg font-bold text-forge-ink mb-2 group-hover:text-forge-blue transition-colors">
-                        {track.title}
+                      <h3 className="font-display text-base font-bold text-forge-ink leading-snug mb-2 group-hover:text-forge-blue transition-colors">
+                        {cat.name}
                       </h3>
-                      <p className="text-sm text-forge-secondary leading-relaxed mb-6">
-                        {track.desc}
+                      <p className="text-xs text-forge-secondary leading-relaxed mb-6">
+                        {cat.description}
                       </p>
                     </div>
 
-                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-forge-ink group-hover:text-forge-blue transition-colors">
-                      Filter {track.title} <span aria-hidden="true">↗</span>
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-forge-ink group-hover:text-forge-blue transition-colors">
+                      Explore <span aria-hidden="true">↗</span>
                     </span>
-                  </button>
+                  </Link>
                 )
               })}
             </div>
@@ -630,34 +537,82 @@ export default function InsightsPage() {
       </section>
 
       {/* ════════════════════════════════════════════════════════════════════
-          5. FOUNDER PERSPECTIVE & THE FORGE DISPATCH (LIVE FORMSPREE NEWSLETTER)
+          5. EDITOR'S PICKS
       ════════════════════════════════════════════════════════════════════ */}
       <section
-        id="dispatch"
-        className="py-20 sm:py-28 bg-forge-surface border-b border-forge-border"
-        aria-labelledby="dispatch-heading"
+        id="editors-picks"
+        className="py-16 sm:py-24 bg-forge-surface border-b border-forge-border"
+        aria-labelledby="editors-picks-heading"
+      >
+        <div className="container-standard">
+          <Reveal>
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+              <div>
+                <SectionEyebrow tone="blue" className="mb-3">
+                  EDITOR&apos;S PICKS
+                </SectionEyebrow>
+                <h2
+                  id="editors-picks-heading"
+                  className="font-display text-3xl sm:text-4xl font-bold text-forge-ink tracking-[-0.025em]"
+                >
+                  Essential reading from the desk.
+                </h2>
+              </div>
+              <Link
+                to="/insights/articles"
+                className="text-xs sm:text-sm font-semibold text-forge-blue hover:underline whitespace-nowrap"
+              >
+                All Articles ↗
+              </Link>
+            </div>
+          </Reveal>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
+            {editorsPicks.map((pick, idx) => (
+              <ArticleCard
+                key={pick.id}
+                article={pick}
+                engagement={countsBySlug[pick.id]}
+                index={idx}
+                compact
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ════════════════════════════════════════════════════════════════════
+          6. FROM THE FOUNDER & ABOUT FORTEX INSIGHT
+      ════════════════════════════════════════════════════════════════════ */}
+      <section
+        id="about-insight"
+        className="py-16 sm:py-24 bg-forge-canvas border-b border-forge-border scroll-mt-20"
+        aria-labelledby="founder-note-heading"
       >
         <div className="container-standard">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch">
-            {/* Founder Note */}
-            <Reveal className="lg:col-span-5 flex">
-              <div className="w-full bg-forge-canvas border border-forge-border rounded-2xl p-8 sm:p-10 flex flex-col justify-between shadow-card">
+            <Reveal className="lg:col-span-7 flex">
+              <div className="w-full bg-forge-surface border border-forge-border rounded-2xl p-8 sm:p-10 lg:p-12 flex flex-col justify-between shadow-card">
                 <div>
                   <SectionEyebrow tone="blue" className="mb-5">
                     FROM THE FOUNDER
                   </SectionEyebrow>
 
-                  <blockquote className="font-display text-xl sm:text-2xl font-bold text-forge-ink tracking-[-0.02em] leading-snug mb-5">
+                  <h2 id="founder-note-heading" className="sr-only">
+                    From the Founder — {FOUNDER.name}
+                  </h2>
+
+                  <blockquote className="font-display text-xl sm:text-2xl lg:text-[1.7rem] font-bold text-forge-ink tracking-[-0.02em] leading-snug mb-5">
                     &ldquo;Clarity is not cosmetic. It is the commercial infrastructure that earns trust before you enter the room.&rdquo;
                   </blockquote>
 
                   <p className="text-sm sm:text-base text-forge-secondary leading-relaxed mb-8">
-                    Every essay published here grows out of real positioning workshops, identity builds, and digital launches with ambitious teams.
+                    Every article, perspective, and development note published in Fortex Insight grows out of real positioning workshops, identity systems, product launches, and engineering decisions across Fortex Forge Ltd.
                   </p>
                 </div>
 
                 <div className="pt-6 border-t border-forge-border flex flex-wrap items-center justify-between gap-4">
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-3.5">
                     <img
                       src={FOUNDER.portraitSrc}
                       alt={FOUNDER.portraitAlt}
@@ -667,125 +622,117 @@ export default function InsightsPage() {
                     />
                     <div>
                       <p className="font-display font-bold text-sm text-forge-ink">{FOUNDER.name}</p>
-                      <p className="text-xs text-forge-muted">{FOUNDER.role}</p>
+                      <p className="text-xs text-forge-muted">{FOUNDER.role}, Fortex Forge Ltd</p>
                     </div>
                   </div>
 
-                  <Link
-                    to="/contact"
-                    className="text-xs font-semibold text-forge-blue hover:underline whitespace-nowrap"
-                  >
-                    Work With Us <span aria-hidden="true">↗</span>
-                  </Link>
+                  <div className="flex items-center gap-4">
+                    <Link
+                      to="/insights/authors"
+                      className="text-xs font-semibold text-forge-ink hover:text-forge-blue whitespace-nowrap"
+                    >
+                      View Authors
+                    </Link>
+                    <Link
+                      to="/contact"
+                      className="text-xs font-semibold text-forge-blue hover:underline whitespace-nowrap"
+                    >
+                      Work With Us <span aria-hidden="true">↗</span>
+                    </Link>
+                  </div>
                 </div>
               </div>
             </Reveal>
 
-            {/* The Forge Dispatch — Obsidian + Basalt Banner + Live Formspree Subscription */}
-            <Reveal delay={80} className="lg:col-span-7 flex">
-              <div className="w-full bg-forge-ink text-white rounded-2xl overflow-hidden border border-forge-ink shadow-elevated grid grid-cols-1 sm:grid-cols-12">
-                <div className="sm:col-span-5 relative min-h-[220px] sm:min-h-full overflow-hidden bg-forge-ink">
-                  <img
-                    src="/assets/insights/05-newsletter-banner.webp"
-                    alt="Basalt architectural block engraved with Clarity Creates Opportunity"
-                    className="w-full h-full object-cover object-[18%_center]"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <div
-                    className="absolute inset-0 pointer-events-none"
-                    style={{
-                      background:
-                        'linear-gradient(180deg, rgba(13,17,23,0.12) 0%, rgba(13,17,23,0.45) 100%)',
-                    }}
-                  />
+            <Reveal delay={70} className="lg:col-span-5 flex">
+              <div className="w-full bg-forge-canvas border border-forge-border rounded-2xl p-8 sm:p-10 flex flex-col justify-between shadow-card">
+                <div>
+                  <SectionEyebrow tone="blue" className="mb-4">
+                    ABOUT FORTEX INSIGHT
+                  </SectionEyebrow>
+                  <h3 className="font-display text-xl sm:text-2xl font-bold text-forge-ink tracking-[-0.02em] leading-snug mb-4">
+                    A hybrid publication built for clarity.
+                  </h3>
+                  <p className="text-sm text-forge-secondary leading-relaxed mb-6">
+                    Fortex Insight brings together long-form educational essays, sharp founder commentary, official Fortex Forge company news, and release notes for products like Wagora and Clavex under one calm roof.
+                  </p>
                 </div>
 
-                <div className="sm:col-span-7 p-8 sm:p-10 flex flex-col justify-between">
+                <div className="pt-5 border-t border-forge-border grid grid-cols-2 gap-4 text-xs">
                   <div>
-                    <SectionEyebrow tone="light" className="mb-4">
-                      THE FORGE DISPATCH
-                    </SectionEyebrow>
-                    <h2
-                      id="dispatch-heading"
-                      className="font-display text-2xl sm:text-3xl font-bold text-white tracking-[-0.025em] leading-[1.15] mb-3"
-                    >
-                      Sharp perspective.{' '}
-                      <span className="text-forge-blue-soft">Zero noise.</span>
-                    </h2>
-                    <p className="text-sm text-white/75 leading-relaxed mb-7">
-                      Receive each new long-form essay on brand positioning, identity systems, and web authority straight to your inbox.
-                    </p>
+                    <div className="font-display font-bold text-2xl text-forge-ink tabular-nums">5</div>
+                    <div className="text-forge-muted mt-0.5">Editorial Pillars</div>
                   </div>
-
                   <div>
-                    {formspreeState.succeeded ? (
-                      <div
-                        className="rounded-xl border border-white/20 bg-white/10 px-5 py-4 text-sm text-white flex items-start gap-3"
-                        role="status"
-                        aria-live="polite"
-                      >
-                        <ForgeIcon name="check" className="w-5 h-5 text-forge-blue-soft shrink-0 mt-0.5" />
-                        <div>
-                          <p className="font-semibold">You&apos;re subscribed to The Forge Dispatch.</p>
-                          <p className="text-xs text-white/70 mt-1">
-                            We&apos;ll send the next essay directly to {dispatchEmail}.
-                          </p>
-                        </div>
-                      </div>
-                    ) : (
-                      <form onSubmit={handleDispatchSubmit} noValidate className="space-y-3">
-                        <input
-                          type="text"
-                          name="_gotcha"
-                          tabIndex={-1}
-                          autoComplete="off"
-                          className="sr-only"
-                          aria-hidden="true"
-                        />
-                        <div className="flex flex-col sm:flex-row gap-2.5">
-                          <label htmlFor="newsletter-email" className="sr-only">
-                            Email address for The Forge Dispatch
-                          </label>
-                          <input
-                            id="newsletter-email"
-                            type="email"
-                            required
-                            value={dispatchEmail}
-                            onChange={(e) => {
-                              setDispatchEmail(e.target.value)
-                              if (dispatchError) setDispatchError(null)
-                            }}
-                            placeholder="founder@company.com"
-                            className="flex-1 px-4 py-3 rounded-xl bg-white/10 text-white placeholder:text-white/45 border border-white/20 text-sm focus:outline-none focus:border-forge-blue focus:ring-2 focus:ring-forge-blue/30"
-                          />
-                          <Button
-                            type="submit"
-                            variant="primary"
-                            size="md"
-                            disabled={formspreeState.submitting}
-                            className="shrink-0 whitespace-nowrap"
-                          >
-                            {formspreeState.submitting ? 'Subscribing...' : 'Subscribe ↗'}
-                          </Button>
-                        </div>
-
-                        {(dispatchError || formspreeState.errors.length > 0) && (
-                          <p className="text-xs text-red-300" role="alert">
-                            {dispatchError ?? formspreeState.errors[0]?.message}
-                          </p>
-                        )}
-                      </form>
-                    )}
-                    <p className="text-xs text-white/55 mt-3">No spam. Unsubscribe in one click anytime.</p>
+                    <div className="font-display font-bold text-2xl text-forge-ink tabular-nums">4</div>
+                    <div className="text-forge-muted mt-0.5">Content Formats</div>
                   </div>
                 </div>
               </div>
             </Reveal>
           </div>
+        </div>
+      </section>
 
-          {/* Grounded 4-Column Dispatch Promise Hairline Strip */}
-          <Reveal delay={110}>
+      {/* ════════════════════════════════════════════════════════════════════
+          7. FORGE DISPATCH NEWSLETTER
+      ════════════════════════════════════════════════════════════════════ */}
+      <section
+        id="dispatch"
+        className="py-16 sm:py-24 bg-forge-surface border-b border-forge-border"
+        aria-labelledby="dispatch-heading"
+      >
+        <div className="container-standard">
+          <Reveal>
+            <div className="w-full bg-forge-ink text-white rounded-2xl overflow-hidden border border-forge-ink shadow-elevated grid grid-cols-1 lg:grid-cols-12">
+              <div className="lg:col-span-5 relative min-h-[240px] lg:min-h-full overflow-hidden bg-forge-ink">
+                <img
+                  src="/assets/insights/05-newsletter-banner.webp"
+                  alt="Basalt architectural block engraved with Clarity Creates Opportunity"
+                  className="w-full h-full object-cover object-[18%_center]"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <div
+                  className="absolute inset-0 pointer-events-none"
+                  style={{
+                    background:
+                      'linear-gradient(180deg, rgba(13,17,23,0.12) 0%, rgba(13,17,23,0.48) 100%)',
+                  }}
+                />
+              </div>
+
+              <div className="lg:col-span-7 p-8 sm:p-10 lg:p-12 flex flex-col justify-between">
+                <div>
+                  <SectionEyebrow tone="light" className="mb-4">
+                    FORGE DISPATCH
+                  </SectionEyebrow>
+                  <h2
+                    id="dispatch-heading"
+                    className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-white tracking-[-0.025em] leading-[1.15] mb-3"
+                  >
+                    Sharp perspective.{' '}
+                    <span className="text-forge-blue-soft">Zero noise.</span>
+                  </h2>
+                  <p className="text-sm sm:text-base text-white/75 leading-relaxed mb-8 max-w-xl">
+                    Receive new essays, strategic perspectives, and Fortex Forge product developments directly in your inbox.
+                  </p>
+                </div>
+
+                <div>
+                  <DispatchSignupForm source="Insights Homepage" tone="dark" idPrefix="home-dispatch" />
+                  <div className="flex flex-wrap items-center justify-between gap-3 mt-4 text-xs text-white/60">
+                    <span>No spam. Unsubscribe anytime.</span>
+                    <Link to="/insights/dispatch" className="text-white/80 hover:text-white underline underline-offset-4">
+                      Learn about Forge Dispatch →
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Reveal>
+
+          <Reveal delay={90}>
             <div className="mt-8 bg-forge-canvas border border-forge-border rounded-xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-forge-border">
               {DISPATCH_STANDARDS.map((item) => (
                 <div key={item.title} className="p-5 flex items-start gap-3.5">

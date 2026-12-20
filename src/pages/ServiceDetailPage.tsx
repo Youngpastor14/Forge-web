@@ -389,22 +389,6 @@ export default function ServiceDetailPage() {
         )}
 
         <div className="container-standard relative z-10 w-full">
-          {/* Breadcrumb Trail */}
-          <nav
-            className="flex items-center gap-2 text-xs text-forge-muted mb-8"
-            aria-label="Breadcrumb"
-          >
-            <Link to="/" className="hover:text-forge-ink transition-colors">
-              Home
-            </Link>
-            <span aria-hidden="true">/</span>
-            <Link to="/services" className="hover:text-forge-ink transition-colors">
-              Services
-            </Link>
-            <span aria-hidden="true">/</span>
-            <span className="text-forge-ink font-semibold">{service.name}</span>
-          </nav>
-
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             <div className="lg:col-span-5 lg:max-w-[460px] space-y-6">
               <div className="hero-enter-1 flex items-center gap-3">

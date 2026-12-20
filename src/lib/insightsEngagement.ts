@@ -376,3 +376,22 @@ export async function submitInsightComment(params: {
     createdAtMs: Date.now(),
   }
 }
+
+// ─── Founder Moderation Helpers ───────────────────────────────────────────────
+export async function deleteInsightComment(commentId: string, articleId: string): Promise<void> {
+  if (!db) throw new Error('Firestore is not configured.')
+  const path = `insightComments/${commentId}`
+  try {
+    await deleteDoc(doc(db, 'insightComments', commentId))
+    const prev = summaryCache.get(articleId)
+    if (prev) {
+      summaryCache.set(articleId, {
+        ...prev,
+        commentsCount: Math.max(0, prev.commentsCount - 1),
+      })
+    }
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path)
+  }
+}
+

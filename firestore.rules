@@ -16,10 +16,76 @@ service cloud.firestore {
       return request.resource.data;
     }
 
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function hasAuthorDoc() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/authors/$(request.auth.uid));
+    }
+
+    function authorRole() {
+      return get(/databases/$(database)/documents/authors/$(request.auth.uid)).data.role;
+    }
+
+    function isFounder() {
+      return (isVerifiedUser() && request.auth.token.email in ['adegbamijoseph68@gmail.com', 'ayobamiegbewole5@gmail.com'])
+        || (isVerifiedUser() && hasAuthorDoc() && authorRole() == 'founder');
+    }
+
+    function isEditorOrFounder() {
+      return isFounder()
+        || (isVerifiedUser() && hasAuthorDoc() && authorRole() == 'editor');
+    }
+
+    function isContributor() {
+      return isVerifiedUser() && hasAuthorDoc() && authorRole() == 'contributor';
+    }
+
     function isValidArticleSlug(slug) {
       return slug is string && slug.size() >= 2 && slug.size() <= 100 && slug.matches('^[a-z0-9\\-]+$');
     }
 
+    function isValidCategorySlug(slug) {
+      return slug in ['business', 'brand-design', 'technology', 'ai-digital-systems', 'developments'];
+    }
+
+    function isValidFormat(format) {
+      return format in ['insight', 'perspective', 'company-news', 'product-update'];
+    }
+
+    function isValidStatus(status) {
+      return status in ['draft', 'in_review', 'approved', 'published'];
+    }
+
+    function isValidTagList(tags) {
+      return tags is list
+        && tags.size() <= 10
+        && (tags.size() == 0 || (tags[0] is string && tags[0].size() <= 40));
+    }
+
+    function isValidProductList(items) {
+      return items is list
+        && items.size() <= 6
+        && (items.size() == 0 || (items[0] is string && items[0].size() <= 50));
+    }
+
+    function isValidRelatedList(items) {
+      return items is list
+        && items.size() <= 4
+        && (items.size() == 0 || (items[0] is string && items[0].size() <= 100));
+    }
+
+    // ─── Validation Blueprints ──────────────────────────────────────────────
     function isValidInsightComment(data) {
       return data.keys().hasAll(['articleId', 'authorName', 'authorRole', 'body', 'createdAt'])
         && data.keys().hasOnly(['articleId', 'authorName', 'authorRole', 'body', 'createdAt'])
@@ -43,13 +109,111 @@ service cloud.firestore {
         && data.createdAt == request.time;
     }
 
-    // ─── Insight Comments (Public, Non-PII, Strictly Immutable) ─────────────
+    function isValidArticleFields(data) {
+      return isValidArticleSlug(data.slug)
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 160
+        && data.excerpt is string && data.excerpt.size() <= 500
+        && data.body is string && data.body.size() <= 60000
+        && data.coverImage is string && data.coverImage.size() <= 600
+        && data.coverAlt is string && data.coverAlt.size() <= 240
+        && data.authorId is string && data.authorId.size() >= 2 && data.authorId.size() <= 100
+        && isValidCategorySlug(data.categorySlug)
+        && isValidFormat(data.format)
+        && isValidTagList(data.tags)
+        && isValidProductList(data.productSlugs)
+        && isValidStatus(data.status)
+        && data.isFeatured is bool
+        && data.isEditorsPick is bool
+        && data.publishedAt is string && data.publishedAt.size() <= 40
+        && data.readingTime is number && data.readingTime >= 1 && data.readingTime <= 120
+        && data.seoTitle is string && data.seoTitle.size() <= 120
+        && data.seoDescription is string && data.seoDescription.size() <= 320
+        && (!('relatedArticles' in data) || isValidRelatedList(data.relatedArticles))
+        && data.createdByUid is string && data.createdByUid.size() <= 128
+        && data.updatedAt == request.time;
+    }
+
+    function isValidArticleCreate(data, articleSlug) {
+      return data.keys().hasAll([
+          'slug', 'title', 'excerpt', 'body', 'coverImage', 'coverAlt', 'authorId',
+          'categorySlug', 'format', 'tags', 'productSlugs', 'status',
+          'isFeatured', 'isEditorsPick', 'publishedAt', 'readingTime',
+          'seoTitle', 'seoDescription', 'createdByUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'slug', 'title', 'excerpt', 'body', 'coverImage', 'coverAlt', 'authorId',
+          'categorySlug', 'format', 'tags', 'productSlugs', 'status',
+          'isFeatured', 'isEditorsPick', 'publishedAt', 'readingTime',
+          'seoTitle', 'seoDescription', 'relatedArticles', 'createdByUid', 'createdAt', 'updatedAt'
+        ])
+        && data.slug == articleSlug
+        && data.createdByUid == request.auth.uid
+        && data.createdAt == request.time
+        && isValidArticleFields(data);
+    }
+
+    function isValidEditorialRevision(data, articleSlug) {
+      return data.keys().hasAll(['articleSlug', 'editorUid', 'editorName', 'status', 'summary', 'createdAt'])
+        && data.keys().hasOnly(['articleSlug', 'editorUid', 'editorName', 'status', 'summary', 'createdAt'])
+        && data.articleSlug == articleSlug
+        && data.editorUid == request.auth.uid
+        && data.editorName is string && data.editorName.size() >= 1 && data.editorName.size() <= 80
+        && isValidStatus(data.status)
+        && data.summary is string && data.summary.size() <= 240
+        && data.createdAt == request.time;
+    }
+
+    function isValidAuthor(data) {
+      return data.keys().hasAll(['slug', 'name', 'title', 'bio', 'role', 'photoUrl', 'updatedAt'])
+        && data.keys().hasOnly(['slug', 'name', 'title', 'bio', 'role', 'photoUrl', 'socials', 'updatedAt'])
+        && isValidArticleSlug(data.slug)
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 80
+        && data.title is string && data.title.size() <= 120
+        && data.bio is string && data.bio.size() <= 800
+        && data.role in ['founder', 'editor', 'contributor']
+        && data.photoUrl is string && data.photoUrl.size() <= 500
+        && (!('socials' in data) || data.socials is map)
+        && data.updatedAt == request.time;
+    }
+
+    function isValidCategory(data, slug) {
+      return data.keys().hasAll(['slug', 'name', 'description', 'order'])
+        && data.keys().hasOnly(['slug', 'name', 'description', 'order'])
+        && data.slug == slug
+        && isValidCategorySlug(data.slug)
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 80
+        && data.description is string && data.description.size() <= 400
+        && data.order is number && data.order >= 1 && data.order <= 20;
+    }
+
+    function isValidProduct(data, slug) {
+      return data.keys().hasAll(['slug', 'name', 'url', 'description'])
+        && data.keys().hasOnly(['slug', 'name', 'url', 'description'])
+        && data.slug == slug
+        && isValidArticleSlug(data.slug)
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 80
+        && data.url is string && data.url.size() <= 300
+        && data.description is string && data.description.size() <= 300;
+    }
+
+    function isValidSubscription(data) {
+      return data.keys().hasAll(['email', 'source', 'createdAt'])
+        && data.keys().hasOnly(['email', 'source', 'createdAt'])
+        && data.email is string
+        && data.email.size() >= 5
+        && data.email.size() <= 160
+        && data.email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+        && data.source is string && data.source.size() <= 80
+        && data.createdAt == request.time;
+    }
+
+    // ─── Insight Comments (Public Create/Read, Founder Moderation Delete) ───
     match /insightComments/{commentId} {
       allow get: if isValidId(commentId);
       allow list: if isValidArticleSlug(resource.data.articleId);
       allow create: if isValidId(commentId) && isValidInsightComment(incoming());
       allow update: if false;
-      allow delete: if false;
+      allow delete: if isValidId(commentId) && isFounder();
     }
 
     // ─── Insight Likes (Per-Visitor Composite Token Keyed, Non-PII) ──────────
@@ -59,6 +223,124 @@ service cloud.firestore {
       allow create: if isValidId(likeId) && isValidInsightLike(incoming(), likeId);
       allow update: if false;
       allow delete: if isValidId(likeId) && likeId.matches('^[a-z0-9\\-]+__[a-zA-Z0-9\\-]{8,64}$');
+    }
+
+    // ─── Articles (Public Read Only for Published; Strict RBAC Writes) ──────
+    match /articles/{articleSlug} {
+      allow get: if isValidArticleSlug(articleSlug) && (
+        existing().status == 'published'
+        || isEditorOrFounder()
+        || (isContributor() && existing().createdByUid == request.auth.uid)
+      );
+
+      allow list: if (resource.data.status == 'published')
+        || isEditorOrFounder()
+        || (isContributor() && resource.data.createdByUid == request.auth.uid);
+
+      allow create: if isSignedIn()
+        && isValidArticleSlug(articleSlug)
+        && isValidArticleCreate(incoming(), articleSlug)
+        && (
+          isEditorOrFounder()
+          || (isContributor()
+              && incoming().status in ['draft', 'in_review']
+              && incoming().isFeatured == false
+              && incoming().isEditorsPick == false)
+        );
+
+      allow update: if isSignedIn()
+        && isValidArticleSlug(articleSlug)
+        && isValidArticleFields(incoming())
+        && incoming().createdByUid == existing().createdByUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().slug == existing().slug
+        && (
+          (isEditorOrFounder() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'excerpt', 'body', 'coverImage', 'coverAlt', 'authorId',
+            'categorySlug', 'format', 'tags', 'productSlugs', 'status',
+            'isFeatured', 'isEditorsPick', 'publishedAt', 'readingTime',
+            'seoTitle', 'seoDescription', 'relatedArticles', 'updatedAt'
+          ]))
+          || (isContributor()
+              && existing().createdByUid == request.auth.uid
+              && existing().status in ['draft', 'in_review']
+              && incoming().status in ['draft', 'in_review']
+              && incoming().isFeatured == existing().isFeatured
+              && incoming().isEditorsPick == existing().isEditorsPick
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'title', 'excerpt', 'body', 'coverImage', 'coverAlt',
+                'categorySlug', 'format', 'tags', 'productSlugs', 'status',
+                'publishedAt', 'readingTime', 'seoTitle', 'seoDescription', 'updatedAt'
+              ]))
+        );
+
+      allow delete: if isValidArticleSlug(articleSlug) && isFounder();
+
+      // Master Gate on editorial_revisions subcollection
+      match /editorial_revisions/{revisionId} {
+        allow get: if isValidArticleSlug(articleSlug)
+          && isValidId(revisionId)
+          && (isEditorOrFounder()
+              || (isContributor()
+                  && get(/databases/$(database)/documents/articles/$(articleSlug)).data.createdByUid == request.auth.uid));
+
+        allow list: if isEditorOrFounder()
+          || (isContributor()
+              && get(/databases/$(database)/documents/articles/$(articleSlug)).data.createdByUid == request.auth.uid);
+
+        allow create: if isSignedIn()
+          && isValidArticleSlug(articleSlug)
+          && isValidId(revisionId)
+          && isValidEditorialRevision(incoming(), articleSlug)
+          && exists(/databases/$(database)/documents/articles/$(articleSlug))
+          && (isEditorOrFounder()
+              || (isContributor()
+                  && get(/databases/$(database)/documents/articles/$(articleSlug)).data.createdByUid == request.auth.uid));
+
+        allow update: if false;
+        allow delete: if false;
+      }
+    }
+
+    // ─── Authors (Public Profile Read, Founder-Only Role/Profile Writes) ────
+    match /authors/{authorId} {
+      allow get: if isValidId(authorId);
+      allow list: if resource.data.role in ['founder', 'editor', 'contributor'];
+      allow create: if isFounder() && isValidId(authorId) && isValidAuthor(incoming());
+      allow update: if isFounder() && isValidId(authorId) && isValidAuthor(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'slug', 'name', 'title', 'bio', 'role', 'photoUrl', 'socials', 'updatedAt'
+        ]);
+      allow delete: if isFounder() && isValidId(authorId);
+    }
+
+    // ─── Categories (5 Editorial Pillars: Public Read, Founder Write) ───────
+    match /categories/{categorySlug} {
+      allow get: if isValidCategorySlug(categorySlug);
+      allow list: if resource.data.order >= 1;
+      allow create, update: if isFounder()
+        && isValidCategorySlug(categorySlug)
+        && isValidCategory(incoming(), categorySlug);
+      allow delete: if isFounder() && isValidCategorySlug(categorySlug);
+    }
+
+    // ─── Ecosystem Products (Public Read, Founder Write) ────────────────────
+    match /products/{productSlug} {
+      allow get: if isValidArticleSlug(productSlug);
+      allow list: if resource.data.slug is string;
+      allow create, update: if isFounder()
+        && isValidArticleSlug(productSlug)
+        && isValidProduct(incoming(), productSlug);
+      allow delete: if isFounder() && isValidArticleSlug(productSlug);
+    }
+
+    // ─── Forge Dispatch Subscriptions (PII Isolated: Founder Read Only) ─────
+    match /subscriptions/{subscriptionId} {
+      allow get: if isValidId(subscriptionId) && isFounder();
+      allow list: if isFounder() && resource.data.email is string;
+      allow create: if isValidId(subscriptionId) && isValidSubscription(incoming());
+      allow update: if false;
+      allow delete: if isValidId(subscriptionId) && isFounder();
     }
   }
 }

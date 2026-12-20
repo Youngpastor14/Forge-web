@@ -154,14 +154,68 @@ export interface Project {
   }
 }
 
-// ── Insights / Articles ──────────────────────────────────────────────────────
+// ── Fortex Insight Publication Taxonomy ──────────────────────────────────────
 
+/** Legacy category union retained for backwards compatibility with existing records */
 export type InsightCategory =
   | 'brand-strategy'
   | 'visual-identity'
   | 'growth'
   | 'perspective'
   | 'process'
+
+/** Canonical 5 Editorial Pillars */
+export type InsightCategorySlug =
+  | 'business'
+  | 'brand-design'
+  | 'technology'
+  | 'ai-digital-systems'
+  | 'developments'
+
+/** Canonical 4 Content Format Labels */
+export type InsightFormat =
+  | 'insight'
+  | 'perspective'
+  | 'company-news'
+  | 'product-update'
+
+/** Publication workflow statuses */
+export type InsightArticleStatus = 'draft' | 'in_review' | 'approved' | 'published'
+
+export type AuthorRole = 'founder' | 'editor' | 'contributor'
+
+export interface InsightAuthorSocials {
+  linkedin?: string
+  twitter?: string
+  website?: string
+}
+
+export interface InsightAuthorRecord {
+  uid: string
+  slug: string
+  name: string
+  title: string
+  bio: string
+  role: AuthorRole
+  photoUrl: string
+  socials?: InsightAuthorSocials
+}
+
+export interface InsightCategoryDefinition {
+  slug: InsightCategorySlug
+  name: string
+  shortName: string
+  description: string
+  order: number
+}
+
+export interface InsightProductDefinition {
+  slug: string
+  name: string
+  url: string
+  description: string
+  ctaLabel: string
+}
 
 export interface InsightAuthor {
   name: string
@@ -170,30 +224,63 @@ export interface InsightAuthor {
 }
 
 export interface Insight {
-  id: string
+  id: string                  // Canonical URL slug (never mutated on legacy items)
+  slug?: string               // Alias matching id for Firestore schema clarity
   title: string
   excerpt: string
+  /** Legacy field preserved for backward compatibility */
   category: InsightCategory
+  /** Canonical primary pillar (exactly 1 per article) */
+  categorySlug: InsightCategorySlug
   categoryLabel: string
+  /** Canonical editorial format label */
+  format: InsightFormat
+  tags: string[]
+  productSlugs: string[]
+  authorId: string
   author: InsightAuthor
   publishedAt: string         // ISO 8601 date string
+  updatedAt?: string          // ISO 8601 date string
   readTime: string            // e.g. "8 min read"
-  coverImage: string          // /assets/insights/{id}/cover.webp
+  readingTime?: number        // Numeric minutes for Firestore schema parity
+  coverImage: string          // /assets/insights/{id}/cover.webp, bundled import, or Storage URL
+  coverAlt: string
   href: string                // Route: /insights/{id}
   isFeatured: boolean
-  // ── Article detail fields (all optional — only populate with approved content) ──
-  /** Long-form article body as trusted HTML string. Only set for published articles. */
+  isEditorsPick: boolean
+  // ── Article detail fields ──
+  /** Long-form article body as HTML string (sanitized on render for CMS entries) */
   content?: string
   /** Explicit related article slugs. Falls back to same-category articles if omitted. */
   relatedArticles?: string[]
-  /** Draft articles are included in data but hidden if status='draft' */
-  status?: 'published' | 'draft'
+  status?: InsightArticleStatus
+  seoTitle?: string
+  seoDescription?: string
   seo?: {
     title?: string
     description?: string
-    /** Social share image — defaults to coverImage if absent */
     ogImage?: string
   }
+  /** Internal origin marker so the UI and Admin CMS know whether Firestore owns the record */
+  source?: 'local' | 'firestore'
+  createdByUid?: string
+}
+
+export interface EditorialRevision {
+  id: string
+  articleSlug: string
+  editorUid: string
+  editorName: string
+  status: InsightArticleStatus
+  summary: string
+  createdAtMs: number
+}
+
+export interface DispatchSubscriber {
+  id: string
+  email: string
+  source: string
+  createdAtMs: number
 }
 
 // ── FAQs ──────────────────────────────────────────────────────────────────────

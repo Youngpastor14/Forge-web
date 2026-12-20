@@ -1,15 +1,29 @@
-import { useCallback, useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import type { Insight } from '@/types/content'
-import { insights } from '@/data/insights'
+import { canonicalInsights } from '@/data/insights'
 import { FOUNDER } from '@/data/brand'
+import { INSIGHT_PRODUCT_MAP } from '@/data/insightTaxonomy'
 import { isFirebaseConfigured } from '@/lib/firebase'
+import { useInsightAuth } from '@/lib/insightAuth'
+import {
+  formatPublishedDate,
+  formatReadingTimeLabel,
+  loadArticleBySlug,
+  loadPublishedArticles,
+  sanitizeArticleHtml,
+} from '@/lib/insightCms'
 import {
   fetchInsightEngagement,
   submitInsightComment,
   toggleInsightLike,
   type InsightCommentRecord,
 } from '@/lib/insightsEngagement'
+import InsightSeo from '@/components/insights/InsightSeo'
+import InsightSubNav from '@/components/insights/InsightSubNav'
+import FormatBadge from '@/components/insights/FormatBadge'
+import ShareBar from '@/components/insights/ShareBar'
+import ArticleCard from '@/components/insights/ArticleCard'
 import SectionContainer from '@/components/ui/SectionContainer'
 import SectionEyebrow from '@/components/ui/SectionEyebrow'
 import { ButtonLink } from '@/components/ui/Button'
@@ -21,45 +35,120 @@ import {
   InsightLikeButton,
 } from '@/components/ui/InsightEngagement'
 
-// ─── InsightDetailPage — Article Reading Experience ───────────────────────────
+// ─── InsightDetailPage — Publication Article Reader ──────────────────────────
 // Route: /insights/:slug
-// Architectural parity with WorkDetailPage (clean return action, container-standard,
-// GPU scroll progress bar, rich prose-forge body, author card, related essays).
+// Supports legacy bundled articles + live Firestore articles + draft previews
+// while preserving 100% of existing comments & appreciation reactions.
 // ──────────────────────────────────────────────────────────────────────────────
-
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  })
-}
 
 export default function InsightDetailPage() {
   const { slug } = useParams<{ slug: string }>()
-  const article = insights.find((i) => i.id === slug)
+  const [searchParams] = useSearchParams()
+  const { user, authReady } = useInsightAuth()
+  const isPreview = searchParams.get('preview') === '1'
 
-  if (!article) {
+  const localFallback = useMemo(
+    () => (slug ? canonicalInsights.find((i) => i.id === slug) ?? null : null),
+    [slug]
+  )
+
+  const [article, setArticle] = useState<Insight | null>(localFallback)
+  const [allArticles, setAllArticles] = useState<Insight[]>(canonicalInsights)
+  const [loading, setLoading] = useState(!localFallback && Boolean(isFirebaseConfigured))
+  const [imgFailed, setImgFailed] = useState(false)
+
+  useEffect(() => {
+    setArticle(localFallback)
+    setImgFailed(false)
+    if (!slug) {
+      setLoading(false)
+      return
+    }
+    if (isPreview && !authReady) return
+
+    let active = true
+    if (!localFallback && isFirebaseConfigured) setLoading(true)
+
+    Promise.all([
+      loadArticleBySlug(slug, isPreview && Boolean(user)),
+      loadPublishedArticles(),
+    ])
+      .then(([found, publishedList]) => {
+        if (!active) return
+        setArticle(found)
+        if (publishedList.length > 0) setAllArticles(publishedList)
+      })
+      .catch(() => {
+        if (!active) return
+        setArticle(localFallback)
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [slug, localFallback, isPreview, user, authReady])
+
+  if (loading) {
     return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center bg-forge-surface px-6 text-center py-20">
-        <SectionEyebrow center tone="blue">404</SectionEyebrow>
-        <h1 className="font-display text-3xl font-bold text-forge-ink mb-3 tracking-[-0.025em]">
-          Article not found.
-        </h1>
-        <p className="text-forge-muted max-w-xs mb-8 text-sm leading-relaxed">
-          This essay hasn&apos;t been published yet, or the URL may be incorrect.
-        </p>
-        <ButtonLink to="/insights" variant="inverse">
-          ← Back to Insights
-        </ButtonLink>
-      </div>
+      <>
+        <InsightSubNav />
+        <div className="min-h-[60vh] container-standard py-16">
+          <div className="max-w-3xl space-y-5 animate-pulse">
+            <div className="h-4 w-40 rounded bg-forge-container" />
+            <div className="h-12 w-full rounded bg-forge-container" />
+            <div className="h-5 w-4/5 rounded bg-forge-container" />
+            <div className="aspect-[16/9] w-full rounded-2xl bg-forge-container mt-8" />
+          </div>
+        </div>
+      </>
     )
   }
 
-  return <InsightDetailContent key={article.id} article={article} />
+  if (!article) {
+    return (
+      <>
+        <InsightSubNav />
+        <div className="min-h-[70vh] flex flex-col items-center justify-center bg-forge-surface px-6 text-center py-20">
+          <SectionEyebrow center tone="blue">404</SectionEyebrow>
+          <h1 className="font-display text-3xl font-bold text-forge-ink mb-3 tracking-[-0.025em]">
+            Article not found.
+          </h1>
+          <p className="text-forge-muted max-w-xs mb-8 text-sm leading-relaxed">
+            This publication hasn&apos;t been published yet, or the URL may be incorrect.
+          </p>
+          <ButtonLink to="/insights/articles" variant="inverse">
+            ← Browse Archive
+          </ButtonLink>
+        </div>
+      </>
+    )
+  }
+
+  return (
+    <InsightDetailContent
+      key={article.id}
+      article={article}
+      allArticles={allArticles}
+      imgFailed={imgFailed}
+      onImgError={() => setImgFailed(true)}
+    />
+  )
 }
 
-function InsightDetailContent({ article }: { article: Insight }) {
+function InsightDetailContent({
+  article,
+  allArticles,
+  imgFailed,
+  onImgError,
+}: {
+  article: Insight
+  allArticles: Insight[]
+  imgFailed: boolean
+  onImgError: () => void
+}) {
   const [readProgress, setReadProgress] = useState(0)
   const [likesCount, setLikesCount] = useState(0)
   const [hasLiked, setHasLiked] = useState(false)
@@ -67,6 +156,52 @@ function InsightDetailContent({ article }: { article: Insight }) {
   const [engagementLoading, setEngagementLoading] = useState(isFirebaseConfigured)
   const [likePending, setLikePending] = useState(false)
   const [engagementError, setEngagementError] = useState<string | null>(null)
+
+  const isDraftOrUnpublished = article.status && article.status !== 'published'
+
+  const canonicalUrl =
+    typeof window !== 'undefined'
+      ? `${window.location.origin}/insights/${article.id}`
+      : `https://www.fortexforge.com/insights/${article.id}`
+
+  const seoTitle =
+    article.seoTitle || article.seo?.title || `${article.title} | Fortex Insight`
+  const seoDesc =
+    article.seoDescription || article.seo?.description || article.excerpt
+
+  const articleJsonLd = useMemo(
+    () => ({
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: article.title,
+      description: seoDesc,
+      image: article.coverImage,
+      datePublished: article.publishedAt,
+      dateModified: article.updatedAt || article.publishedAt,
+      author: {
+        '@type': 'Person',
+        name: article.author.name,
+        jobTitle: article.author.role,
+      },
+      publisher: {
+        '@type': 'Organization',
+        name: 'Fortex Forge Ltd',
+        url: 'https://www.fortexforge.com',
+      },
+      mainEntityOfPage: {
+        '@type': 'WebPage',
+        '@id': canonicalUrl,
+      },
+      articleSection: article.categoryLabel,
+      keywords: article.tags.join(', '),
+    }),
+    [article, seoDesc, canonicalUrl]
+  )
+
+  const sanitizedBody = useMemo(
+    () => (article.content ? sanitizeArticleHtml(article.content) : ''),
+    [article.content]
+  )
 
   const loadEngagement = useCallback(async () => {
     if (!isFirebaseConfigured) return
@@ -85,9 +220,8 @@ function InsightDetailContent({ article }: { article: Insight }) {
   }, [article.id])
 
   useEffect(() => {
-    document.title = `${article.title} | Fortex Forge Insights`
     window.scrollTo(0, 0)
-  }, [article.title])
+  }, [article.id])
 
   useEffect(() => {
     if (!isFirebaseConfigured) return
@@ -172,30 +306,66 @@ function InsightDetailContent({ article }: { article: Insight }) {
     }
   }, [article.id])
 
-  const relatedArticles =
-    article.relatedArticles
-      ? insights.filter(
-          (i) => article.relatedArticles!.includes(i.id) && i.id !== article.id
-        )
-      : insights
-          .filter((i) => i.id !== article.id && i.category === article.category)
-          .slice(0, 2)
+  const relatedArticles = useMemo(() => {
+    if (article.relatedArticles && article.relatedArticles.length > 0) {
+      const exact = allArticles.filter(
+        (i) => article.relatedArticles!.includes(i.id) && i.id !== article.id
+      )
+      if (exact.length > 0) return exact.slice(0, 3)
+    }
+    return allArticles
+      .filter((i) => i.id !== article.id && i.categorySlug === article.categorySlug)
+      .slice(0, 2)
+  }, [article, allArticles])
 
-  const hasBody = Boolean(article.content)
-  const hasRelated = relatedArticles.length > 0
+  const linkedProducts = useMemo(
+    () =>
+      (article.productSlugs ?? [])
+        .map((slug) => INSIGHT_PRODUCT_MAP[slug])
+        .filter(Boolean),
+    [article.productSlugs]
+  )
+
+  const hasBody = Boolean(sanitizedBody.trim())
 
   return (
     <>
-      {/* GPU-composited reading progress hairline beneath fixed 72px header */}
+      <InsightSeo
+        title={seoTitle}
+        description={seoDesc}
+        canonicalPath={`/insights/${article.id}`}
+        ogImage={article.seo?.ogImage || article.coverImage}
+        ogType="article"
+        noindex={Boolean(isDraftOrUnpublished)}
+        jsonLd={isDraftOrUnpublished ? null : articleJsonLd}
+      />
+
+      <InsightSubNav />
+
+      {/* GPU-composited reading progress hairline beneath fixed header */}
       <div
         aria-hidden="true"
-        className="fixed top-[72px] inset-x-0 z-40 h-[2px] bg-transparent pointer-events-none"
+        className="fixed top-[64px] sm:top-[72px] inset-x-0 z-40 h-[2px] bg-transparent pointer-events-none"
       >
         <div
           className="h-full bg-forge-blue origin-left transition-transform duration-75"
           style={{ transform: `scaleX(${readProgress})` }}
         />
       </div>
+
+      {/* Draft preview notice */}
+      {isDraftOrUnpublished && (
+        <div className="bg-amber-50 border-b border-amber-200">
+          <div className="container-standard py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-amber-900">
+            <span className="font-semibold">
+              Preview Mode — Status: {article.status?.replace('_', ' ').toUpperCase()} (not indexed)
+            </span>
+            <Link to="/insights/admin" className="font-semibold underline underline-offset-4">
+              Return to Editorial Dashboard →
+            </Link>
+          </div>
+        </div>
+      )}
 
       {/* ══ ARTICLE HERO ══ */}
       <SectionContainer
@@ -205,25 +375,20 @@ function InsightDetailContent({ article }: { article: Insight }) {
         border="bottom"
         aria-labelledby="article-title"
       >
-        <div className="pt-10 sm:pt-12 pb-10">
-          <div className="mb-8">
+        <div className="pt-8 sm:pt-12 pb-10">
+          <div className="hero-enter-1 flex flex-wrap items-center gap-3 mb-4">
+            <FormatBadge format={article.format} />
             <Link
-              to="/insights"
-              className="inline-flex items-center gap-2 text-xs font-semibold text-forge-muted hover:text-forge-blue transition-colors"
+              to={`/insights/category/${article.categorySlug}`}
+              className="text-xs font-mono font-bold uppercase tracking-wider text-forge-blue hover:underline"
             >
-              <span aria-hidden="true">←</span> Back to All Insights
-            </Link>
-          </div>
-
-          <div className="hero-enter-1">
-            <SectionEyebrow tone="blue" className="mb-3">
               {article.categoryLabel}
-            </SectionEyebrow>
+            </Link>
           </div>
 
           <h1
             id="article-title"
-            className="hero-enter-2 font-display text-3xl sm:text-4xl lg:text-[3rem] font-bold text-forge-ink tracking-[-0.025em] leading-[1.1] max-w-4xl mb-5"
+            className="hero-enter-2 font-display text-3xl sm:text-4xl lg:text-[3rem] font-bold text-forge-ink tracking-[-0.025em] leading-[1.1] max-w-4xl mb-5 text-balance"
           >
             {article.title}
           </h1>
@@ -233,17 +398,22 @@ function InsightDetailContent({ article }: { article: Insight }) {
           </p>
 
           <div className="flex flex-wrap items-center gap-5 pt-6 border-t border-forge-border">
-            <div className="flex items-center gap-3">
+            <Link
+              to={`/insights/authors?author=${encodeURIComponent(article.authorId || 'ayobami-egbewole')}`}
+              className="flex items-center gap-3 group"
+            >
               <img
                 src={article.author.avatarSrc ?? FOUNDER.portraitSrc}
                 alt={article.author.name}
                 className="w-10 h-10 rounded-full object-cover object-top border border-forge-border shrink-0"
               />
               <div>
-                <div className="text-sm font-semibold text-forge-ink">{article.author.name}</div>
+                <div className="text-sm font-semibold text-forge-ink group-hover:text-forge-blue transition-colors">
+                  {article.author.name}
+                </div>
                 <div className="text-xs text-forge-muted">{article.author.role}</div>
               </div>
-            </div>
+            </Link>
 
             <span className="w-px h-8 bg-forge-border hidden sm:block" aria-hidden="true" />
 
@@ -252,25 +422,22 @@ function InsightDetailContent({ article }: { article: Insight }) {
                 Published
               </span>
               <time dateTime={article.publishedAt} className="text-sm font-medium text-forge-ink">
-                {formatDate(article.publishedAt)}
+                {formatPublishedDate(article.publishedAt, 'long')}
               </time>
             </div>
 
-            {article.readTime && (
-              <>
-                <span className="w-px h-8 bg-forge-border hidden sm:block" aria-hidden="true" />
-                <div className="flex flex-col">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-forge-muted">
-                    Reading Time
-                  </span>
-                  <span className="text-sm font-medium text-forge-ink tabular-nums">
-                    {article.readTime}
-                  </span>
-                </div>
-              </>
-            )}
+            <span className="w-px h-8 bg-forge-border hidden sm:block" aria-hidden="true" />
 
-            {isFirebaseConfigured && (
+            <div className="flex flex-col">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-forge-muted">
+                Reading Time
+              </span>
+              <span className="text-sm font-medium text-forge-ink tabular-nums">
+                {formatReadingTimeLabel(article.readingTime, article.readTime)}
+              </span>
+            </div>
+
+            {isFirebaseConfigured && !isDraftOrUnpublished && (
               <div className="w-full sm:w-auto sm:ml-auto flex flex-wrap items-center gap-2.5 pt-2 sm:pt-0">
                 <InsightLikeButton
                   likesCount={likesCount}
@@ -293,17 +460,30 @@ function InsightDetailContent({ article }: { article: Insight }) {
           </div>
         </div>
 
-        <div className="pb-12">
+        <figure className="pb-12">
           <div className="rounded-2xl overflow-hidden border border-forge-border shadow-elevated aspect-[16/9] lg:aspect-[21/9] bg-forge-container">
-            <img
-              src={article.coverImage}
-              alt={`Cover artwork for "${article.title}"`}
-              className="w-full h-full object-cover"
-              fetchPriority="high"
-              decoding="async"
-            />
+            {!imgFailed ? (
+              <img
+                src={article.coverImage}
+                alt={article.coverAlt || `Cover artwork for "${article.title}"`}
+                referrerPolicy="no-referrer"
+                onError={onImgError}
+                className="w-full h-full object-cover"
+                fetchPriority="high"
+                decoding="async"
+              />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center p-8 text-center text-forge-muted text-sm">
+                {article.title}
+              </div>
+            )}
           </div>
-        </div>
+          {article.coverAlt && (
+            <figcaption className="text-xs text-forge-muted mt-3">
+              {article.coverAlt}
+            </figcaption>
+          )}
+        </figure>
       </SectionContainer>
 
       {/* ══ ARTICLE BODY ══ */}
@@ -312,10 +492,66 @@ function InsightDetailContent({ article }: { article: Insight }) {
           <div className="max-w-[680px] mx-auto">
             <div
               className="prose-forge"
-              dangerouslySetInnerHTML={{ __html: article.content! }}
+              dangerouslySetInnerHTML={{ __html: sanitizedBody }}
             />
 
-            {isFirebaseConfigured && (
+            {/* Tags & Share Bar */}
+            <div className="mt-10 pt-6 border-t border-forge-border flex flex-col gap-5">
+              {article.tags.length > 0 && (
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-forge-muted">
+                  <span className="font-mono uppercase tracking-wider text-forge-ink font-semibold mr-1">
+                    Topics:
+                  </span>
+                  {article.tags.map((tag, idx) => (
+                    <span key={tag} className="inline-flex items-center gap-2.5">
+                      <Link
+                        to={`/insights/articles?q=${encodeURIComponent(tag)}`}
+                        className="hover:text-forge-blue transition-colors"
+                      >
+                        {tag}
+                      </Link>
+                      {idx < article.tags.length - 1 && <span aria-hidden="true">·</span>}
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              <ShareBar title={article.title} url={canonicalUrl} />
+            </div>
+
+            {/* Associated Product CTA Cards */}
+            {linkedProducts.length > 0 && (
+              <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {linkedProducts.map((product) => (
+                  <div
+                    key={product.slug}
+                    className="rounded-2xl border border-forge-border bg-forge-surface p-5 flex flex-col justify-between gap-4"
+                  >
+                    <div>
+                      <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-forge-blue mb-1">
+                        Related Product
+                      </div>
+                      <h3 className="font-display font-bold text-base text-forge-ink">
+                        {product.name}
+                      </h3>
+                      <p className="text-xs text-forge-secondary mt-1 leading-relaxed">
+                        {product.description}
+                      </p>
+                    </div>
+                    <a
+                      href={product.url}
+                      target={product.url.startsWith('https://fortexforge.com') ? '_self' : '_blank'}
+                      rel="noopener noreferrer"
+                      className="text-xs font-semibold text-forge-blue hover:underline whitespace-nowrap"
+                    >
+                      {product.ctaLabel} ↗
+                    </a>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {isFirebaseConfigured && !isDraftOrUnpublished && (
               <InsightAppreciationBar
                 likesCount={likesCount}
                 commentsCount={comments.length}
@@ -326,8 +562,8 @@ function InsightDetailContent({ article }: { article: Insight }) {
               />
             )}
 
-            {/* End-of-essay author card */}
-            <div className={`${isFirebaseConfigured ? 'mt-8' : 'mt-14'} pt-8 border-t border-forge-border`}>
+            {/* End-of-article author card */}
+            <div className={`${isFirebaseConfigured && !isDraftOrUnpublished ? 'mt-8' : 'mt-12'} pt-8 border-t border-forge-border`}>
               <div className="rounded-2xl border border-forge-border bg-forge-surface p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
                 <div className="flex items-center gap-4">
                   <img
@@ -345,13 +581,18 @@ function InsightDetailContent({ article }: { article: Insight }) {
                       {article.author.name}
                     </p>
                     <p className="text-xs text-forge-muted">
-                      {article.author.role}, {FOUNDER.studio}
+                      {article.author.role}
                     </p>
                   </div>
                 </div>
 
-                <ButtonLink to="/contact" variant="ghost" size="sm" className="shrink-0">
-                  Discuss Your Brand <span aria-hidden="true">↗</span>
+                <ButtonLink
+                  to={`/insights/authors?author=${encodeURIComponent(article.authorId || 'ayobami-egbewole')}`}
+                  variant="ghost"
+                  size="sm"
+                  className="shrink-0"
+                >
+                  Author Profile ↗
                 </ButtonLink>
               </div>
             </div>
@@ -364,17 +605,17 @@ function InsightDetailContent({ article }: { article: Insight }) {
               <ForgeIcon name="pen" className="w-5 h-5" />
             </div>
             <h2 className="font-display text-xl font-bold text-forge-ink mb-3">
-              Full essay coming soon.
+              Full publication coming soon.
             </h2>
             <p className="text-forge-muted text-sm leading-relaxed">
-              This essay is currently being finalized for publication.
+              This piece is currently being finalized for publication.
             </p>
           </div>
         </SectionContainer>
       )}
 
-      {/* ══ READER DISCUSSION (LIKES & COMMENTS) ══ */}
-      {isFirebaseConfigured && (
+      {/* ══ READER DISCUSSION (PRESERVED LIKES & COMMENTS) ══ */}
+      {isFirebaseConfigured && !isDraftOrUnpublished && (
         <SectionContainer bg="canvas" width="editorial" spacing="md" border="top" aria-label="Reader discussion">
           <InsightDiscussion
             comments={comments}
@@ -387,8 +628,8 @@ function InsightDetailContent({ article }: { article: Insight }) {
         </SectionContainer>
       )}
 
-      {/* ══ RELATED INSIGHTS ══ */}
-      {hasRelated && (
+      {/* ══ RELATED ARTICLES ══ */}
+      {relatedArticles.length > 0 && (
         <SectionContainer bg="surface" width="standard" spacing="md" border="top" aria-labelledby="related-heading">
           <div className="flex items-end justify-between mb-8 gap-4">
             <div>
@@ -396,64 +637,20 @@ function InsightDetailContent({ article }: { article: Insight }) {
                 CONTINUE READING
               </SectionEyebrow>
               <h2 id="related-heading" className="font-display text-2xl sm:text-3xl font-bold text-forge-ink tracking-[-0.025em]">
-                Related Insights
+                Related Publications
               </h2>
             </div>
             <Link
-              to="/insights"
+              to="/insights/articles"
               className="text-xs font-semibold text-forge-blue hover:underline whitespace-nowrap"
             >
-              All Essays ↗
+              All Articles ↗
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-7">
-            {relatedArticles.map((related) => (
-              <Link
-                key={related.id}
-                to={related.href}
-                className="group flex flex-col bg-forge-canvas rounded-2xl overflow-hidden border border-forge-border shadow-card hover:shadow-elevated hover:-translate-y-1 transition-all duration-standard ease-forge"
-              >
-                <div className="aspect-[16/10] overflow-hidden bg-forge-container">
-                  <img
-                    src={related.coverImage}
-                    alt={`Cover artwork for "${related.title}"`}
-                    className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500 ease-forge"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </div>
-                <div className="p-6 flex flex-col flex-1 justify-between">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-forge-muted mb-2.5">
-                      <span className="font-mono font-bold uppercase tracking-wider text-forge-blue">
-                        {related.categoryLabel}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <span className="tabular-nums">{related.readTime}</span>
-                      <span aria-hidden="true">·</span>
-                      <time dateTime={related.publishedAt}>
-                        {new Date(related.publishedAt).toLocaleDateString('en-GB', {
-                          month: 'short',
-                          year: 'numeric',
-                        })}
-                      </time>
-                    </div>
-                    <h3 className="font-display text-lg sm:text-xl font-bold text-forge-ink tracking-[-0.02em] leading-snug mb-2.5 group-hover:text-forge-blue transition-colors">
-                      {related.title}
-                    </h3>
-                    <p className="text-sm text-forge-secondary line-clamp-2 leading-relaxed">
-                      {related.excerpt}
-                    </p>
-                  </div>
-                  <div className="pt-4 border-t border-forge-border mt-5 flex items-center justify-between text-xs font-semibold">
-                    <span className="text-forge-muted">{related.author.name}</span>
-                    <span className="text-forge-ink group-hover:text-forge-blue transition-colors">
-                      Read Essay <span aria-hidden="true">↗</span>
-                    </span>
-                  </div>
-                </div>
-              </Link>
+          <div className={`grid grid-cols-1 gap-7 ${relatedArticles.length >= 3 ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
+            {relatedArticles.map((related, idx) => (
+              <ArticleCard key={related.id} article={related} index={idx} compact />
             ))}
           </div>
         </SectionContainer>
@@ -482,7 +679,7 @@ function InsightDetailContent({ article }: { article: Insight }) {
               Start a Project <span aria-hidden="true">↗</span>
             </ButtonLink>
             <ButtonLink to="/insights" variant="ghost" size="lg">
-              ← All Insights
+              ← Fortex Insight
             </ButtonLink>
           </div>
         </div>

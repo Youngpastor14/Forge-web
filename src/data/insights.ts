@@ -1,5 +1,6 @@
 import type { Insight } from '@/types/content'
 import { FOUNDER } from '@/data/brand'
+import { FOUNDER_AUTHOR_ID, getCategoryName } from '@/data/insightTaxonomy'
 import websiteConvictionCover from '@/assets/images/insight_website_conviction_1796631858952.jpg'
 import speedPerceptionCover from '@/assets/images/insight_speed_perception_1796666901233.jpg'
 import typographyWeightCover from '@/assets/images/insight_typography_weight_1796666901882.jpg'
@@ -24,6 +25,7 @@ const DEFAULT_AUTHOR = {
 export const insights: Insight[] = [
   {
     id: 'the-first-five-seconds-above-the-fold',
+    slug: 'the-first-five-seconds-above-the-fold',
     title: 'The Five-Second Verdict: What Buyers Actually Notice Above the Fold',
     excerpt:
       'Executives do not read websites top-to-bottom like books—they evaluate fit and credibility inside five silent seconds. Here are the exact three signals that decide whether they stay or close the tab.',
@@ -34,7 +36,19 @@ export const insights: Insight[] = [
     readTime: '9 min read',
     coverImage: fiveSecondVerdictCover,
     href: '/insights/the-first-five-seconds-above-the-fold',
+    categorySlug: 'technology',
+    format: 'insight',
+    tags: ['UX Architecture', 'Conversion', 'Above the Fold', 'Web Design'],
+    productSlugs: ['fortex-forge'],
+    authorId: FOUNDER_AUTHOR_ID,
+    readingTime: 9,
+    coverAlt: "Minimalist studio workspace illustrating first-impression web hierarchy and focus",
     isFeatured: false,
+    isEditorsPick: false,
+    status: 'published',
+    seoTitle: "The Five-Second Verdict: Above-the-Fold Buyer Psychology | Fortex Insight",
+    seoDescription: "Executives decide fit and credibility within five seconds above the fold. Learn the three structural signals that keep qualified buyers reading.",
+    source: 'local',
     relatedArticles: ['the-trust-deficit', 'website-conviction-before-call'],
     content: `
       <p>Open the average B2B company website today and inspect the first viewport before scrolling a single pixel. More often than not, you will find a clever abstract noun, a paragraph packed with interchangeable verbs, three competing buttons, and an oversized abstract graphic fighting for attention.</p>
@@ -68,6 +82,7 @@ export const insights: Insight[] = [
   },
   {
     id: 'the-trust-deficit',
+    slug: 'the-trust-deficit',
     title: 'The Trust Deficit: Why Most B2B Brands Fail Before the Meeting',
     excerpt:
       "Before a prospect ever speaks to your team, they've already formed an opinion. And for most B2B companies, that opinion is costing them deals they never knew they lost.",
@@ -78,7 +93,19 @@ export const insights: Insight[] = [
     readTime: '9 min read',
     coverImage: '/assets/insights/the-trust-deficit/cover.webp',
     href: '/insights/the-trust-deficit',
+    categorySlug: 'business',
+    format: 'perspective',
+    tags: ['B2B Trust', 'Brand Authority', 'Sales Enablement', 'Positioning'],
+    productSlugs: ['fortex-forge', 'fortex-partners'],
+    authorId: FOUNDER_AUTHOR_ID,
+    readingTime: 9,
+    coverAlt: "Architectural stone and light composition representing B2B brand trust and authority",
     isFeatured: true,
+    isEditorsPick: true,
+    status: 'published',
+    seoTitle: "The Trust Deficit: Why B2B Brands Fail Before the Meeting | Fortex Insight",
+    seoDescription: "Before a prospect speaks to your team, they form a verdict on your brand. Understand the trust deficit and how to close it.",
+    source: 'local',
     relatedArticles: ['category-of-one-positioning', 'website-conviction-before-call'],
     content: `
       <p>Most founders assume their sales process begins when a prospect books a discovery call, replies to an outbound email, or asks for a proposal. In reality, that conversation is the closing chapter of an evaluation that started days earlier—in total silence.</p>
@@ -119,6 +146,7 @@ export const insights: Insight[] = [
   },
   {
     id: 'speed-is-perception',
+    slug: 'speed-is-perception',
     title: 'Speed Is Perception: Why Performance Defines Digital Luxury',
     excerpt:
       'Every extra second of layout shift, heavy asset bloat, or sluggish interaction taxes buyer trust. On modern websites, engineering speed is indistinguishable from brand poise.',
@@ -129,7 +157,19 @@ export const insights: Insight[] = [
     readTime: '7 min read',
     coverImage: speedPerceptionCover,
     href: '/insights/speed-is-perception',
+    categorySlug: 'technology',
+    format: 'perspective',
+    tags: ['Web Performance', 'Frontend Craft', 'Digital Luxury', 'Mobile'],
+    productSlugs: ['fortex-forge'],
+    authorId: FOUNDER_AUTHOR_ID,
+    readingTime: 7,
+    coverAlt: "Clean minimalist device photography highlighting speed and responsive engineering",
     isFeatured: false,
+    isEditorsPick: false,
+    status: 'published',
+    seoTitle: "Speed Is Perception: Why Performance Defines Digital Luxury | Fortex Insight",
+    seoDescription: "Slow websites quietly erode buyer confidence. Discover why engineering speed and visual poise are inseparable signals of competence.",
+    source: 'local',
     relatedArticles: ['website-conviction-before-call', 'the-trust-deficit'],
     content: `
       <p>Luxury in the physical world is felt before it is explained—in the muted weight of a door closing, the tolerance of a machined aluminum edge, the absence of rattle. On the open web, that exact sensation is communicated through speed and responsiveness.</p>
@@ -160,6 +200,7 @@ export const insights: Insight[] = [
   },
   {
     id: 'naming-beyond-cleverness',
+    slug: 'naming-beyond-cleverness',
     title: 'Naming Without Regret: Why Clear Brand Names Beat Clever Wordplay',
     excerpt:
       'Founders lose months chasing phonetic puns and invented syllables that prospects misspell on contracts. Sound naming builds a resilient commercial vessel that scales with the company.',
@@ -170,7 +211,19 @@ export const insights: Insight[] = [
     readTime: '8 min read',
     coverImage: namingStrategyCover,
     href: '/insights/naming-beyond-cleverness',
+    categorySlug: 'brand-design',
+    format: 'perspective',
+    tags: ['Brand Naming', 'Verbal Identity', 'Strategy', 'Rebranding'],
+    productSlugs: ['fortex-forge'],
+    authorId: FOUNDER_AUTHOR_ID,
+    readingTime: 8,
+    coverAlt: "Clean editorial stationery and typography study exploring timeless brand naming",
     isFeatured: false,
+    isEditorsPick: false,
+    status: 'published',
+    seoTitle: "Naming Without Regret: Clear Brand Names vs Clever Wordplay | Fortex Insight",
+    seoDescription: "Avoid spelling taxes, category lock-in, and trend suffixes with the three-part naming stress test for durable commercial brands.",
+    source: 'local',
     relatedArticles: ['category-of-one-positioning', 'what-positioning-actually-is'],
     content: `
       <p>Few decisions carry as much quiet friction over a company's lifetime as an ill-fitting name. Yet early teams often treat naming like a midnight brainstorming puzzle—dropping vowels, fusing awkward Latin roots, or picking hyper-literal labels that trap them inside their first narrow service.</p>
@@ -204,6 +257,7 @@ export const insights: Insight[] = [
   },
   {
     id: 'typography-that-carries-weight',
+    slug: 'typography-that-carries-weight',
     title: 'Typography That Carries Weight: Designing Authority Without Ornament',
     excerpt:
       'Before a reader processes a single sentence, proportion, tracking, and negative space set the emotional register of your business. Here is how disciplined type replaces decoration.',
@@ -214,7 +268,19 @@ export const insights: Insight[] = [
     readTime: '8 min read',
     coverImage: typographyWeightCover,
     href: '/insights/typography-that-carries-weight',
+    categorySlug: 'brand-design',
+    format: 'insight',
+    tags: ['Typography', 'Visual Systems', 'Hierarchy', 'Minimalism'],
+    productSlugs: ['fortex-forge'],
+    authorId: FOUNDER_AUTHOR_ID,
+    readingTime: 8,
+    coverAlt: "High-contrast typographic grid and print layout demonstrating editorial hierarchy",
     isFeatured: false,
+    isEditorsPick: true,
+    status: 'published',
+    seoTitle: "Typography That Carries Weight Without Ornament | Fortex Insight",
+    seoDescription: "Learn how scale, tracking, negative space, and tabular precision communicate authority far better than visual decoration.",
+    source: 'local',
     relatedArticles: ['logo-is-not-a-brand', 'redesign-without-strategy'],
     content: `
       <p>Strip away background gradients, floating badges, and decorative flourishes from almost any credible digital brand, and one structural element remains carrying ninety percent of the personality: typography.</p>
@@ -245,6 +311,7 @@ export const insights: Insight[] = [
   },
   {
     id: 'category-of-one-positioning',
+    slug: 'category-of-one-positioning',
     title: 'Escaping Comparison: How Specialists Build a Category of One',
     excerpt:
       'Competing as a slightly better version of everyone else traps founders in endless price negotiations. Sharp strategic framing moves you out of the comparison spreadsheet altogether.',
@@ -255,7 +322,19 @@ export const insights: Insight[] = [
     readTime: '9 min read',
     coverImage: categoryOneCover,
     href: '/insights/category-of-one-positioning',
+    categorySlug: 'business',
+    format: 'insight',
+    tags: ['Positioning', 'Differentiation', 'Pricing', 'Specialist Strategy'],
+    productSlugs: ['fortex-forge', 'fortex-partners'],
+    authorId: FOUNDER_AUTHOR_ID,
+    readingTime: 9,
+    coverAlt: "Architectural singular monolith representing category-of-one market differentiation",
     isFeatured: false,
+    isEditorsPick: true,
+    status: 'published',
+    seoTitle: "Escaping Comparison: Building a Category of One | Fortex Insight",
+    seoDescription: "Move out of price-comparison spreadsheets by sharpening positioning boundaries, point of view, and curated proof depth.",
+    source: 'local',
     relatedArticles: ['what-positioning-actually-is', 'pricing-and-brand-authority'],
     content: `
       <p>Every procurement cycle has two drastically different modes of evaluation. In the first mode, buyers collect five similar proposals into a comparison spreadsheet and squeeze margins until the cheapest acceptable provider wins. In the second mode, the buyer has already decided which partner solves their exact problem—and the meeting is purely about timing and scope.</p>
@@ -286,6 +365,7 @@ export const insights: Insight[] = [
   },
   {
     id: 'designing-for-mobile-first-executives',
+    slug: 'designing-for-mobile-first-executives',
     title: 'The Commute Audit: Why Enterprise Decisions Happen on Mobile Screens',
     excerpt:
       'Founders review websites on wide studio monitors, yet executive referrals open first on 6-inch screens between meetings. If mobile feels like an afterthought, conversion stalls early.',
@@ -296,7 +376,19 @@ export const insights: Insight[] = [
     readTime: '7 min read',
     coverImage: mobileExecutivesCover,
     href: '/insights/designing-for-mobile-first-executives',
+    categorySlug: 'technology',
+    format: 'insight',
+    tags: ['Mobile UX', 'Executive Buyers', 'Responsive Design', 'Typography'],
+    productSlugs: ['fortex-forge'],
+    authorId: FOUNDER_AUTHOR_ID,
+    readingTime: 7,
+    coverAlt: "Smartphone resting in sunlit studio light illustrating mobile-first executive browsing",
     isFeatured: false,
+    isEditorsPick: false,
+    status: 'published',
+    seoTitle: "The Commute Audit: Designing for Mobile-First Executives | Fortex Insight",
+    seoDescription: "Your highest-value referrals open first on a 6-inch screen. Run the three-step commute audit to eliminate mobile friction.",
+    source: 'local',
     relatedArticles: ['speed-is-perception', 'the-first-five-seconds-above-the-fold'],
     content: `
       <p>Almost every agency presentation and company website is reviewed, approved, and celebrated on a crisp twenty-seven-inch desktop display inside a quiet room. Yet in the real commercial world, your highest-value prospects rarely meet you there first.</p>
@@ -330,6 +422,7 @@ export const insights: Insight[] = [
   },
   {
     id: 'when-founders-outgrow-their-brand',
+    slug: 'when-founders-outgrow-their-brand',
     title: 'The Credibility Ceiling: How to Know When Your Business Has Outgrown Its Brand',
     excerpt:
       'Early scrappy branding helps you ship day one—but eventually becomes the silent glass ceiling slowing down enterprise trust, talent, and upmarket pricing.',
@@ -340,7 +433,19 @@ export const insights: Insight[] = [
     readTime: '8 min read',
     coverImage: credibilityCeilingCover,
     href: '/insights/when-founders-outgrow-their-brand',
+    categorySlug: 'business',
+    format: 'insight',
+    tags: ['Founder Growth', 'Rebranding', 'Enterprise Trust', 'Scale'],
+    productSlugs: ['fortex-forge', 'fortex-partners'],
+    authorId: FOUNDER_AUTHOR_ID,
+    readingTime: 8,
+    coverAlt: "Architectural glass threshold depicting business growth beyond early startup branding",
     isFeatured: false,
+    isEditorsPick: false,
+    status: 'published',
+    seoTitle: "The Credibility Ceiling: When Founders Outgrow Their Brand | Fortex Insight",
+    seoDescription: "Spot the four commercial signs that scrappy launch branding is capping enterprise trust, recruiting, and pricing power.",
+    source: 'local',
     relatedArticles: ['pricing-and-brand-authority', 'redesign-without-strategy'],
     content: `
       <p>In year one of a venture, speed beats polish. Shipping a functional landing page over a weekend, pairing it with a serviceable emblem, and closing early adopters through founder hustle is smart prioritization. No sensible operator delays product validation for brand perfection.</p>
@@ -371,6 +476,7 @@ export const insights: Insight[] = [
   },
   {
     id: 'website-conviction-before-call',
+    slug: 'website-conviction-before-call',
     title: 'Why Website Clarity Wins Conviction Before the First Call',
     excerpt:
       'Your website is rarely evaluated as entertainment—it is evaluated as proof of judgment. Here is how information architecture, restraint, and speed turn passive visitors into decisive buyers.',
@@ -381,7 +487,19 @@ export const insights: Insight[] = [
     readTime: '8 min read',
     coverImage: websiteConvictionCover,
     href: '/insights/website-conviction-before-call',
+    categorySlug: 'technology',
+    format: 'insight',
+    tags: ['Web Architecture', 'Information Design', 'Conversion', 'B2B Websites'],
+    productSlugs: ['fortex-forge'],
+    authorId: FOUNDER_AUTHOR_ID,
+    readingTime: 8,
+    coverAlt: "Laptop displaying crisp minimalist website structure in natural daylight",
     isFeatured: false,
+    isEditorsPick: false,
+    status: 'published',
+    seoTitle: "Why Website Clarity Wins Conviction Before the First Call | Fortex Insight",
+    seoDescription: "Build a website that acts as proof of judgment using clear information architecture, visual restraint, and mobile parity.",
+    source: 'local',
     relatedArticles: ['speed-is-perception', 'redesign-without-strategy'],
     content: `
       <p>Too many growth-stage companies treat their website like a digital brochure: a static checklist of pages designed primarily to check a box before moving on to paid acquisition or outbound sales.</p>
@@ -421,6 +539,7 @@ export const insights: Insight[] = [
   },
   {
     id: 'pricing-and-brand-authority',
+    slug: 'pricing-and-brand-authority',
     title: "How Brand Authority Lets You Charge What You're Worth",
     excerpt:
       "Price resistance is rarely about price. It's about the gap between how much you charge and how much authority your brand projects. Closing that gap is the highest-ROI move in your business.",
@@ -431,7 +550,19 @@ export const insights: Insight[] = [
     readTime: '6 min read',
     coverImage: '/assets/insights/pricing-and-brand-authority/cover.webp',
     href: '/insights/pricing-and-brand-authority',
+    categorySlug: 'business',
+    format: 'perspective',
+    tags: ['Pricing Power', 'Authority', 'Margin', 'Positioning'],
+    productSlugs: ['fortex-partners', 'fortex-forge'],
+    authorId: FOUNDER_AUTHOR_ID,
+    readingTime: 6,
+    coverAlt: "Sculptural minimalist objects depicting authority and commercial pricing balance",
     isFeatured: false,
+    isEditorsPick: true,
+    status: 'published',
+    seoTitle: "How Brand Authority Lets You Charge What You Are Worth | Fortex Insight",
+    seoDescription: "Price resistance is usually a framing gap. Align visual craft, selective clarity, and proof to defend healthier margins.",
+    source: 'local',
     relatedArticles: ['when-founders-outgrow-their-brand', 'the-trust-deficit'],
     content: `
       <p>When prospects push back on a fee or ask for a ten-percent discount before kickoff, most founders assume they have hit a budget ceiling. More often than not, budget isn't the real obstacle—perceived authority is.</p>
@@ -464,6 +595,7 @@ export const insights: Insight[] = [
   },
   {
     id: 'what-positioning-actually-is',
+    slug: 'what-positioning-actually-is',
     title: 'What Positioning Actually Is (And What Everyone Gets Wrong)',
     excerpt:
       "Positioning is not your tagline. It's not your niche. It's the logical foundation that determines how every other decision in your business gets made.",
@@ -474,7 +606,19 @@ export const insights: Insight[] = [
     readTime: '11 min read',
     coverImage: '/assets/insights/what-positioning-actually-is/cover.webp',
     href: '/insights/what-positioning-actually-is',
+    categorySlug: 'business',
+    format: 'insight',
+    tags: ['Positioning', 'Brand Strategy', 'Market Fit', 'Messaging'],
+    productSlugs: ['fortex-forge'],
+    authorId: FOUNDER_AUTHOR_ID,
+    readingTime: 11,
+    coverAlt: "Geometric architectural study illustrating the five coordinates of brand positioning",
     isFeatured: false,
+    isEditorsPick: false,
+    status: 'published',
+    seoTitle: "What Positioning Actually Is (And What Everyone Gets Wrong) | Fortex Insight",
+    seoDescription: "Positioning is not a tagline. Map the five strategic coordinates that guide design, messaging, and commercial pricing.",
+    source: 'local',
     relatedArticles: ['category-of-one-positioning', 'the-trust-deficit'],
     content: `
       <p>"Positioning" might be the most misused word in modern branding. Ask five companies to share their positioning and three will read back a clever homepage slogan, one will recite their mission statement, and one will list four industries they hope to serve.</p>
@@ -510,6 +654,7 @@ export const insights: Insight[] = [
   },
   {
     id: 'visual-cohesion-across-touchpoints',
+    slug: 'visual-cohesion-across-touchpoints',
     title: 'The Unseen Leak: When Your Brand Looks Sharp Online and Amateur in Proposals',
     excerpt:
       'Polished social feeds cannot rescue fragmented sales decks, sloppy PDF scopes, and mismatched product UI. True authority comes from unbroken visual cohesion across every touchpoint.',
@@ -520,7 +665,19 @@ export const insights: Insight[] = [
     readTime: '10 min read',
     coverImage: touchpointCohesionCover,
     href: '/insights/visual-cohesion-across-touchpoints',
+    categorySlug: 'brand-design',
+    format: 'insight',
+    tags: ['Design Systems', 'Proposals', 'Brand Cohesion', 'Touchpoints'],
+    productSlugs: ['fortex-forge'],
+    authorId: FOUNDER_AUTHOR_ID,
+    readingTime: 10,
+    coverAlt: "Coordinated print proposals and digital devices showing unbroken brand cohesion",
     isFeatured: false,
+    isEditorsPick: false,
+    status: 'published',
+    seoTitle: "Visual Cohesion Across Proposals, Decks, and Digital Products | Fortex Insight",
+    seoDescription: "Buyer trust settles at your weakest commercial touchpoint. Build one portable design system across web, decks, and docs.",
+    source: 'local',
     relatedArticles: ['logo-is-not-a-brand', 'pricing-and-brand-authority'],
     content: `
       <p>Consider how often a growing company nails the public surface layer—launching crisp social graphics or a sleek homepage—only to hand a serious prospect a cluttered Google Doc scope wrapped in default Arial, three mismatched screenshot borders, and an outdated logo in the corner.</p>
@@ -555,6 +712,7 @@ export const insights: Insight[] = [
   },
   {
     id: 'redesign-without-strategy',
+    slug: 'redesign-without-strategy',
     title: 'Redesigning Without a Strategy Is Just Rearranging Furniture',
     excerpt:
       "Every few years, ambitious companies redesign their brand. Most walk away with a new aesthetic and the same underlying problem. Here's why that happens—and how to prevent it.",
@@ -565,7 +723,19 @@ export const insights: Insight[] = [
     readTime: '8 min read',
     coverImage: '/assets/insights/redesign-without-strategy/cover.webp',
     href: '/insights/redesign-without-strategy',
+    categorySlug: 'brand-design',
+    format: 'perspective',
+    tags: ['Redesign', 'Brand Strategy', 'Diagnostics', 'Process'],
+    productSlugs: ['fortex-forge'],
+    authorId: FOUNDER_AUTHOR_ID,
+    readingTime: 8,
+    coverAlt: "Minimalist studio composition representing strategic brand planning before redesign",
     isFeatured: false,
+    isEditorsPick: false,
+    status: 'published',
+    seoTitle: "Redesigning Without a Strategy Is Rearranging Furniture | Fortex Insight",
+    seoDescription: "Before commissioning a visual refresh, ask four diagnostic questions that prevent cosmetic resets from repeating old problems.",
+    source: 'local',
     relatedArticles: ['website-conviction-before-call', 'typography-that-carries-weight'],
     content: `
       <p>A familiar cycle plays out across growing businesses every eighteen to twenty-four months. Leadership grows tired of the current website or logo. A fresh moodboard circulates in Slack, a design sprint kicks off, and three months later a sleeker visual layer goes live.</p>
@@ -599,6 +769,7 @@ export const insights: Insight[] = [
   },
   {
     id: 'when-growth-demands-subtraction',
+    slug: 'when-growth-demands-subtraction',
     title: 'When Growth Demands Subtraction: Editing Your Brand as You Scale',
     excerpt:
       'Early traction tempts founders to keep adding services, taglines, and visual exceptions until nothing feels unmistakable. Durable market leaders grow through disciplined subtraction.',
@@ -609,7 +780,19 @@ export const insights: Insight[] = [
     readTime: '8 min read',
     coverImage: scalingSubtractionCover,
     href: '/insights/when-growth-demands-subtraction',
+    categorySlug: 'business',
+    format: 'perspective',
+    tags: ['Scaling', 'Offer Architecture', 'Clarity', 'Leadership'],
+    productSlugs: ['fortex-partners', 'fortex-forge'],
+    authorId: FOUNDER_AUTHOR_ID,
+    readingTime: 8,
+    coverAlt: "Refined stone block carved through subtraction reflecting disciplined brand editing",
     isFeatured: false,
+    isEditorsPick: false,
+    status: 'published',
+    seoTitle: "When Growth Demands Subtraction: Editing Your Brand as You Scale | Fortex Insight",
+    seoDescription: "Addition feels productive while scaling, yet subtraction creates authority. Learn how to run an editorial cut across your brand.",
+    source: 'local',
     relatedArticles: ['when-founders-outgrow-their-brand', 'what-positioning-actually-is'],
     content: `
       <p>In the early chapter of building a company, saying yes is survival. You take on adjacent deliverables to prove commercial demand, add secondary headlines to reassure cautious buyers, and expand your site navigation whenever a new vertical shows promise.</p>
@@ -647,6 +830,7 @@ export const insights: Insight[] = [
   },
   {
     id: 'logo-is-not-a-brand',
+    slug: 'logo-is-not-a-brand',
     title: "Your Logo Is Not Your Brand. Here's What Is.",
     excerpt:
       'The conflation of logo with brand is one of the most expensive mistakes a growing company can make. This is what a brand actually consists of—and why it matters for commercial outcomes.',
@@ -657,7 +841,19 @@ export const insights: Insight[] = [
     readTime: '7 min read',
     coverImage: '/assets/insights/logo-is-not-a-brand/cover.webp',
     href: '/insights/logo-is-not-a-brand',
+    categorySlug: 'brand-design',
+    format: 'insight',
+    tags: ['Visual Identity', 'Logo Systems', 'Typography', 'Art Direction'],
+    productSlugs: ['fortex-forge'],
+    authorId: FOUNDER_AUTHOR_ID,
+    readingTime: 7,
+    coverAlt: "Minimalist brand manual and geometric mark study illustrating complete identity systems",
     isFeatured: false,
+    isEditorsPick: false,
+    status: 'published',
+    seoTitle: "Your Logo Is Not Your Brand. Here Is What Is. | Fortex Insight",
+    seoDescription: "A logo is a signature, not a strategy. Explore the four coordinated pillars required to build a durable identity system.",
+    source: 'local',
     relatedArticles: ['typography-that-carries-weight', 'what-positioning-actually-is'],
     content: `
       <p>Every few weeks, a founder reaches out asking for "a quick logo refresh" so their company can look more established ahead of an enterprise push or fundraise. Almost every time, a thirty-minute diagnostic reveals that a new symbol won't fix what is actually broken.</p>
@@ -696,3 +892,9 @@ export const insights: Insight[] = [
     `,
   },
 ]
+
+// Canonical list normalized with pillar display labels while preserving every legacy slug and body.
+export const canonicalInsights: Insight[] = insights.map((article) => ({
+  ...article,
+  categoryLabel: getCategoryName(article.categorySlug),
+}))

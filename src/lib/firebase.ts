@@ -1,5 +1,7 @@
-import { initializeApp, type FirebaseOptions } from 'firebase/app'
+import { initializeApp, type FirebaseApp, type FirebaseOptions } from 'firebase/app'
+import { getAuth, type Auth } from 'firebase/auth'
 import { doc, getDocFromServer, getFirestore, type Firestore } from 'firebase/firestore'
+import { getStorage, type FirebaseStorage } from 'firebase/storage'
 
 interface AppletFirebaseConfig extends FirebaseOptions {
   firestoreDatabaseId?: string
@@ -47,17 +49,28 @@ function resolveFirebaseConfig(): AppletFirebaseConfig | null {
 const resolvedConfig = resolveFirebaseConfig()
 
 export const isFirebaseConfigured = Boolean(resolvedConfig)
+export const hasFirebaseStorageConfig = Boolean(resolvedConfig?.storageBucket)
 
+let appInstance: FirebaseApp | null = null
 let dbInstance: Firestore | null = null
+let authInstance: Auth | null = null
+let storageInstance: FirebaseStorage | null = null
 
 if (resolvedConfig) {
-  const app = initializeApp(resolvedConfig)
+  appInstance = initializeApp(resolvedConfig)
   dbInstance = resolvedConfig.firestoreDatabaseId
-    ? getFirestore(app, resolvedConfig.firestoreDatabaseId)
-    : getFirestore(app)
+    ? getFirestore(appInstance, resolvedConfig.firestoreDatabaseId)
+    : getFirestore(appInstance)
+  authInstance = getAuth(appInstance)
+  if (resolvedConfig.storageBucket) {
+    storageInstance = getStorage(appInstance)
+  }
 }
 
+export const firebaseApp: FirebaseApp | null = appInstance
 export const db: Firestore | null = dbInstance
+export const auth: Auth | null = authInstance
+export const storage: FirebaseStorage | null = storageInstance
 
 // Startup connection check catching offline/misconfigured Firestore early
 let connectionTested = false

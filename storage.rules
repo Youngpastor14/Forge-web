@@ -1,0 +1,34 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Default deny
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isImageUpload() {
+      return request.resource != null
+        && request.resource.size > 0
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp|avif)');
+    }
+
+    function isVerifiedEditorialUser() {
+      return request.auth != null
+        && request.auth.token.email_verified == true;
+    }
+
+    // Fortex Insight cover images (public read, verified editorial upload)
+    match /insights/covers/{fileName} {
+      allow read: if true;
+      allow write: if isVerifiedEditorialUser() && isImageUpload();
+    }
+
+    // Fortex Insight author portraits (public read, verified editorial upload)
+    match /insights/authors/{fileName} {
+      allow read: if true;
+      allow write: if isVerifiedEditorialUser() && isImageUpload();
+    }
+  }
+}
