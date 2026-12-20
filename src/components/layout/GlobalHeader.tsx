@@ -18,6 +18,9 @@ export default function GlobalHeader() {
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const location = useLocation()
+  const isInsightRoute =
+    location.pathname.startsWith('/insights') &&
+    !location.pathname.startsWith('/insights/admin')
 
   // Close mobile menu on route change
   useEffect(() => {
@@ -62,9 +65,9 @@ export default function GlobalHeader() {
       <header
         role="banner"
         className={[
-          'fixed top-0 inset-x-0 z-50',
+          isInsightRoute ? 'relative z-30' : 'fixed top-0 inset-x-0 z-50',
           'transition-[background-color,border-color,box-shadow] duration-standard',
-          scrolled
+          scrolled && !isInsightRoute
             ? 'bg-forge-canvas/95 backdrop-blur-sm border-b border-forge-border shadow-nav'
             : 'bg-forge-canvas border-b border-forge-border',
         ].join(' ')}
@@ -180,8 +183,8 @@ export default function GlobalHeader() {
       />
 
       {/* ── Header Offset Spacer ────────────────────────────────────────── */}
-      {/* Prevents content from being hidden under the fixed header */}
-      <div className="h-[64px] sm:h-[72px]" aria-hidden="true" />
+      {/* Prevents content from being hidden under the fixed header (not needed when header scrolls away on /insights) */}
+      {!isInsightRoute && <div className="h-[64px] sm:h-[72px]" aria-hidden="true" />}
     </>
   )
 }

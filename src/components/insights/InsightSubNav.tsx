@@ -4,17 +4,24 @@ import { INSIGHT_CATEGORIES } from '@/data/insightTaxonomy'
 
 // ─── InsightSubNav ────────────────────────────────────────────────────────────
 // Dedicated publication sub-navigation rendered beneath the global Fortex Forge header.
-// Links: Home, Articles, Categories (dropdown with 5 pillars), Authors, About Insight
-//        + prominent Forge Dispatch CTA.
-// Non-sticky so mobile chrome stays well under the 15% sticky viewport budget.
+// Sticky at top-0 across mobile, tablet, and desktop so the publication nav stays
+// accessible while reading after GlobalHeader scrolls naturally away.
 // ──────────────────────────────────────────────────────────────────────────────
 
 export default function InsightSubNav() {
   const [catOpen, setCatOpen] = useState(false)
+  const [stuck, setStuck] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
   const location = useLocation()
 
   const isCategoryRoute = location.pathname.startsWith('/insights/category/')
+
+  useEffect(() => {
+    const onScroll = () => setStuck(window.scrollY > 56)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   useEffect(() => {
     setCatOpen(false)
@@ -48,13 +55,18 @@ export default function InsightSubNav() {
 
   return (
     <div
-      className="relative z-30 bg-forge-canvas border-b border-forge-border"
+      className={[
+        'sticky top-0 z-40 border-b border-forge-border transition-[background-color,box-shadow] duration-standard',
+        stuck
+          ? 'bg-forge-canvas/95 backdrop-blur-md shadow-nav'
+          : 'bg-forge-canvas',
+      ].join(' ')}
       role="navigation"
       aria-label="Fortex Insight navigation"
     >
       <div className="container-standard">
         {/* Desktop (sm+) single-row bar — unchanged; Mobile (<sm) compact top identity + CTA row */}
-        <div className="flex items-center justify-between gap-4 min-h-[44px] sm:min-h-[52px] py-1">
+        <div className="flex items-center justify-between gap-3 sm:gap-4 h-[40px] sm:h-[52px]">
           {/* Left: Publication Wordmark & Desktop Primary Links */}
           <div className="flex items-center gap-5 sm:gap-7 min-w-0">
             <Link
@@ -138,11 +150,11 @@ export default function InsightSubNav() {
             </div>
           </div>
 
-          {/* Right: Prominent Forge Dispatch CTA */}
+          {/* Right: Compact Forge Dispatch CTA */}
           <div className="flex items-center gap-3 shrink-0">
             <Link
               to="/insights/dispatch"
-              className="inline-flex items-center gap-1.5 rounded-pill bg-forge-blue hover:bg-forge-blue-hover text-white text-[11.5px] sm:text-xs font-semibold px-3 sm:px-4 py-1.5 sm:py-2 whitespace-nowrap shrink-0 transition-colors shadow-subtle"
+              className="inline-flex items-center gap-1 rounded-pill bg-forge-blue hover:bg-forge-blue-hover text-white text-[11px] sm:text-xs font-semibold px-2.5 sm:px-4 py-1 sm:py-2 whitespace-nowrap shrink-0 transition-colors shadow-subtle"
             >
               <span>Forge Dispatch</span>
               <span aria-hidden="true">↗</span>
@@ -194,7 +206,7 @@ export default function InsightSubNav() {
 
         {/* Mobile category drawer strip (renders inline so it never clips inside horizontal scroll) */}
         {catOpen && (
-          <div className="sm:hidden pb-3 pt-1 border-t border-forge-border grid grid-cols-1 gap-1">
+          <div className="sm:hidden pb-2.5 pt-1 border-t border-forge-border grid grid-cols-1 gap-0.5 max-h-[55vh] overflow-y-auto">
             {INSIGHT_CATEGORIES.map((cat) => (
               <Link
                 key={cat.slug}

@@ -38,14 +38,6 @@ import heroMobileImg from '@/assets/images/fortex_insight_hero_mobile_1797793420
 //   7. Forge Dispatch       — Obsidian newsletter showcase (Firestore subscriptions)
 // ──────────────────────────────────────────────────────────────────────────────
 
-const TICKER_ITEMS = [
-  'BUSINESS & ENTREPRENEURSHIP',
-  'BRAND & DESIGN',
-  'TECHNOLOGY & INNOVATION',
-  'AI & DIGITAL SYSTEMS',
-  'COMPANY & PRODUCT DEVELOPMENTS',
-] as const
-
 const CATEGORY_ICONS: Record<string, IconName> = {
   business: 'trending',
   'brand-design': 'sparkles',
@@ -224,23 +216,46 @@ export default function InsightsPage() {
           </div>
         </div>
 
-        {/* High-Contrast Anchored Obsidian Marquee */}
+        {/* High-Contrast Anchored Obsidian Category Ticker (Pauseable + Accessible + Linked) */}
         <div
-          className="relative z-10 w-full bg-forge-ink text-white border-t border-white/10 py-3 sm:py-3.5 overflow-hidden select-none"
-          aria-hidden="true"
+          className="group relative z-10 w-full bg-forge-ink text-white border-t border-white/10 py-3 sm:py-3.5 overflow-hidden"
+          role="region"
+          aria-label="Editorial pillars"
         >
-          <div className="flex w-max animate-marquee-ltr">
+          {/* Animated track (pauses on hover/focus, hidden under prefers-reduced-motion) */}
+          <div className="forge-marquee-track flex w-max animate-marquee-ltr group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused]">
             {[0, 1].map((dup) => (
-              <div key={dup} className="flex items-center gap-8 sm:gap-12 pr-8 sm:pr-12">
-                {TICKER_ITEMS.map((item) => (
-                  <span key={`${dup}-${item}`} className="inline-flex items-center gap-8 sm:gap-12">
-                    <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-white/80 whitespace-nowrap">
-                      {item}
-                    </span>
-                    <span className="w-1.5 h-1.5 rounded-full bg-forge-blue shrink-0" />
+              <div
+                key={dup}
+                className="flex items-center gap-8 sm:gap-12 pr-8 sm:pr-12"
+                aria-hidden={dup === 1 ? true : undefined}
+              >
+                {INSIGHT_CATEGORIES.map((cat) => (
+                  <span key={`${dup}-${cat.slug}`} className="inline-flex items-center gap-8 sm:gap-12">
+                    <Link
+                      to={`/insights/category/${cat.slug}`}
+                      tabIndex={dup === 1 ? -1 : undefined}
+                      className="text-[11px] font-mono uppercase tracking-[0.2em] text-white/80 hover:text-white transition-colors whitespace-nowrap focus-visible:outline-2 focus-visible:outline-forge-blue focus-visible:outline-offset-2"
+                    >
+                      {cat.name}
+                    </Link>
+                    <span className="w-1.5 h-1.5 rounded-full bg-forge-blue shrink-0" aria-hidden="true" />
                   </span>
                 ))}
               </div>
+            ))}
+          </div>
+
+          {/* Static accessible fallback for prefers-reduced-motion: reduce */}
+          <div className="forge-marquee-static hidden flex-wrap items-center justify-center gap-x-6 gap-y-2 px-5">
+            {INSIGHT_CATEGORIES.map((cat) => (
+              <Link
+                key={`static-${cat.slug}`}
+                to={`/insights/category/${cat.slug}`}
+                className="text-[10.5px] font-mono uppercase tracking-[0.16em] text-white/85 hover:text-white transition-colors whitespace-nowrap"
+              >
+                {cat.name}
+              </Link>
             ))}
           </div>
         </div>
@@ -352,7 +367,7 @@ export default function InsightsPage() {
       ════════════════════════════════════════════════════════════════════ */}
       <section
         id="latest-publications"
-        className="py-16 sm:py-24 bg-forge-surface border-b border-forge-border"
+        className="py-16 sm:py-24 bg-forge-surface border-b border-forge-border scroll-mt-24"
         aria-labelledby="latest-publications-heading"
       >
         <div className="container-standard">
@@ -586,7 +601,7 @@ export default function InsightsPage() {
       ════════════════════════════════════════════════════════════════════ */}
       <section
         id="about-insight"
-        className="py-16 sm:py-24 bg-forge-canvas border-b border-forge-border scroll-mt-20"
+        className="py-16 sm:py-24 bg-forge-canvas border-b border-forge-border scroll-mt-24"
         aria-labelledby="founder-note-heading"
       >
         <div className="container-standard">
@@ -651,22 +666,28 @@ export default function InsightsPage() {
                     ABOUT FORTEX INSIGHT
                   </SectionEyebrow>
                   <h3 className="font-display text-xl sm:text-2xl font-bold text-forge-ink tracking-[-0.02em] leading-snug mb-4">
-                    A hybrid publication built for clarity.
+                    Independent thinking. Official developments.
                   </h3>
                   <p className="text-sm text-forge-secondary leading-relaxed mb-6">
-                    Fortex Insight brings together long-form educational essays, sharp founder commentary, official Fortex Forge company news, and release notes for products like Wagora and Clavex under one calm roof.
+                    Fortex Insight is where we unpack how modern businesses are built, positioned, and run. Expect practical essays, honest perspectives, and official updates from across the Fortex Forge ecosystem, written clearly, without the noise.
                   </p>
                 </div>
 
-                <div className="pt-5 border-t border-forge-border grid grid-cols-2 gap-4 text-xs">
-                  <div>
-                    <div className="font-display font-bold text-2xl text-forge-ink tabular-nums">5</div>
-                    <div className="text-forge-muted mt-0.5">Editorial Pillars</div>
-                  </div>
-                  <div>
-                    <div className="font-display font-bold text-2xl text-forge-ink tabular-nums">4</div>
-                    <div className="text-forge-muted mt-0.5">Content Formats</div>
-                  </div>
+                <div className="pt-5 border-t border-forge-border flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm font-semibold">
+                  <a
+                    href="#explore-categories"
+                    className="inline-flex items-center gap-1.5 text-forge-ink hover:text-forge-blue transition-colors whitespace-nowrap"
+                  >
+                    <span>Explore Categories</span>
+                    <span aria-hidden="true">→</span>
+                  </a>
+                  <Link
+                    to="/insights/authors"
+                    className="inline-flex items-center gap-1.5 text-forge-ink hover:text-forge-blue transition-colors whitespace-nowrap"
+                  >
+                    <span>Meet the Authors</span>
+                    <span aria-hidden="true">→</span>
+                  </Link>
                 </div>
               </div>
             </Reveal>
