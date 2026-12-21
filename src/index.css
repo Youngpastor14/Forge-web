@@ -290,6 +290,20 @@
   line-height: 1.75;
   color: var(--color-forge-secondary);
 
+  /* Tiptap visual editor surface */
+  &.ProseMirror {
+    outline: none;
+    min-height: 360px;
+  }
+  &.ProseMirror p.is-editor-empty:first-child::before {
+    content: attr(data-placeholder);
+    float: left;
+    color: var(--color-forge-muted);
+    pointer-events: none;
+    height: 0;
+    opacity: 0.7;
+  }
+
   /* Paragraphs */
   & p { margin-bottom: 1.5rem; }
   & p:last-child { margin-bottom: 0; }
