@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { EditorContent, useEditor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import Placeholder from '@tiptap/extension-placeholder'
+import Image from '@tiptap/extension-image'
 import { computeReadingTimeMinutes } from '@/lib/insightCms'
 
 interface EditorialRichEditorProps {
@@ -64,6 +65,11 @@ export default function EditorialRichEditor({
   const [linkOpen, setLinkOpen] = useState(false)
   const [linkInput, setLinkInput] = useState('')
   const [linkError, setLinkError] = useState<string | null>(null)
+  const [imageOpen, setImageOpen] = useState(false)
+  const [imageUrl, setImageUrl] = useState('')
+  const [imageAlt, setImageAlt] = useState('')
+  const [imageError, setImageError] = useState<string | null>(null)
+  const [imagePreviewFailed, setImagePreviewFailed] = useState(false)
 
   const editor = useEditor({
     extensions: [
@@ -76,6 +82,13 @@ export default function EditorialRichEditor({
             rel: 'noopener noreferrer',
             target: '_blank',
           },
+        },
+      }),
+      Image.configure({
+        inline: false,
+        allowBase64: false,
+        HTMLAttributes: {
+          loading: 'lazy',
         },
       }),
       Placeholder.configure({ placeholder }),
@@ -116,7 +129,16 @@ export default function EditorialRichEditor({
     const existing = editor.getAttributes('link').href as string | undefined
     setLinkInput(existing || '')
     setLinkError(null)
+    setImageOpen(false)
     setLinkOpen((prev) => !prev)
+  }
+
+  const openImageBar = () => {
+    if (!editor) return
+    setImageError(null)
+    setImagePreviewFailed(false)
+    setLinkOpen(false)
+    setImageOpen((prev) => !prev)
   }
 
   const applyLink = () => {
@@ -137,12 +159,41 @@ export default function EditorialRichEditor({
     setLinkError(null)
   }
 
+  const normalizedImagePreviewUrl = useMemo(() => normalizeUrl(imageUrl), [imageUrl])
+
+  const applyImage = () => {
+    if (!editor) return
+    const safeUrl = normalizeUrl(imageUrl)
+    if (!safeUrl) {
+      setImageError('Paste a valid image link (e.g. https://... or /assets/...).')
+      return
+    }
+    if (imagePreviewFailed) {
+      setImageError('That image link could not load. Please check the URL and try again.')
+      return
+    }
+    editor
+      .chain()
+      .focus()
+      .setImage({
+        src: safeUrl,
+        alt: imageAlt.trim() || 'Article image',
+      })
+      .run()
+    setImageUrl('')
+    setImageAlt('')
+    setImageError(null)
+    setImagePreviewFailed(false)
+    setImageOpen(false)
+  }
+
   const switchMode = (htmlMode: boolean) => {
     if (!htmlMode && editor) {
       editor.commands.setContent(value || '<p></p>', { emitUpdate: false })
     }
     setShowHtml(htmlMode)
     setLinkOpen(false)
+    setImageOpen(false)
   }
 
   return (
@@ -226,6 +277,23 @@ export default function EditorialRichEditor({
             >
               <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" className="w-4 h-4" aria-hidden="true">
                 <path d="M6.5 9.5l3-3M5.2 10.8a2.5 2.5 0 010-3.5l1.5-1.5a2.5 2.5 0 013.5 0M10.8 5.2a2.5 2.5 0 010 3.5L9.3 10.2a2.5 2.5 0 01-3.5 0" strokeLinecap="round" />
+              </svg>
+            </ToolbarButton>
+            <ToolbarButton
+              label="Insert image"
+              active={editor.isActive('image') || imageOpen}
+              onClick={openImageBar}
+            >
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" className="w-4 h-4">
+                <rect x="2.5" y="3.5" width="15" height="13" rx="2" stroke="currentColor" strokeWidth="1.5" />
+                <circle cx="7" cy="8" r="1.25" fill="currentColor" />
+                <path
+                  d="M3.5 14l4-4 3 3 2.5-2.5 3.5 3.5"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
             </ToolbarButton>
             <ToolbarButton
@@ -333,6 +401,102 @@ export default function EditorialRichEditor({
           {linkError && (
             <p className="text-[11px] text-red-600 w-full sm:basis-full">{linkError}</p>
           )}
+        </div>
+      )}
+
+      {/* Inline Insert Image Panel (No browser prompt or Storage upload required) */}
+      {imageOpen && !showHtml && (
+        <div className="rounded-xl border border-forge-border bg-forge-surface p-3.5 space-y-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label htmlFor="editor-img-url" className="block text-[11px] font-semibold text-forge-secondary mb-1">
+                Direct image link
+              </label>
+              <input
+                id="editor-img-url"
+                type="text"
+                autoFocus
+                value={imageUrl}
+                onChange={(e) => {
+                  setImageUrl(e.target.value)
+                  setImagePreviewFailed(false)
+                  if (imageError) setImageError(null)
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault()
+                    applyImage()
+                  } else if (e.key === 'Escape') {
+                    setImageOpen(false)
+                  }
+                }}
+                placeholder="https://... or /assets/insights/..."
+                className="input-base text-xs py-2 bg-white"
+              />
+            </div>
+            <div>
+              <label htmlFor="editor-img-alt" className="block text-[11px] font-semibold text-forge-secondary mb-1">
+                Image description (optional)
+              </label>
+              <input
+                id="editor-img-alt"
+                type="text"
+                value={imageAlt}
+                onChange={(e) => setImageAlt(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault()
+                    applyImage()
+                  } else if (e.key === 'Escape') {
+                    setImageOpen(false)
+                  }
+                }}
+                placeholder="Briefly describe what's in the image"
+                className="input-base text-xs py-2 bg-white"
+              />
+            </div>
+          </div>
+
+          {normalizedImagePreviewUrl && (
+            <div className="rounded-lg border border-forge-border bg-white overflow-hidden">
+              {!imagePreviewFailed ? (
+                <img
+                  src={normalizedImagePreviewUrl}
+                  alt={imageAlt || 'Preview'}
+                  onError={() => setImagePreviewFailed(true)}
+                  className="w-full max-h-48 object-contain bg-forge-surface/50"
+                />
+              ) : (
+                <p className="px-3 py-4 text-xs text-red-600 text-center">
+                  That link couldn&apos;t load as an image. Try a direct image URL ending in .jpg, .png, or .webp.
+                </p>
+              )}
+            </div>
+          )}
+
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-[11px] text-forge-muted">
+              Click any inserted image to select it, then press Backspace to remove.
+            </p>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => setImageOpen(false)}
+                className="px-2.5 py-1.5 text-xs font-medium text-forge-muted hover:text-forge-ink"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={applyImage}
+                className="px-3 py-1.5 rounded-lg bg-forge-blue text-white text-xs font-semibold hover:bg-forge-blue-hover"
+              >
+                Insert Image
+              </button>
+            </div>
+          </div>
+
+          {imageError && <p className="text-[11px] text-red-600">{imageError}</p>}
         </div>
       )}
 
