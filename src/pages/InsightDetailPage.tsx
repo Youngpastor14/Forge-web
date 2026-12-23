@@ -487,11 +487,6 @@ function InsightDetailContent({
               </div>
             )}
           </div>
-          {article.coverAlt && (
-            <figcaption className="text-xs text-forge-muted mt-3">
-              {article.coverAlt}
-            </figcaption>
-          )}
         </figure>
       </SectionContainer>
 
