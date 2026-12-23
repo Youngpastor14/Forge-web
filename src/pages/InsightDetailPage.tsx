@@ -30,10 +30,8 @@ import SectionEyebrow from '@/components/ui/SectionEyebrow'
 import { ButtonLink } from '@/components/ui/Button'
 import { ForgeIcon } from '@/components/ui/Icons'
 import {
-  CommentBubbleIcon,
   InsightAppreciationBar,
   InsightDiscussion,
-  InsightLikeButton,
 } from '@/components/ui/InsightEngagement'
 
 // ─── InsightDetailPage — Publication Article Reader ──────────────────────────
@@ -402,70 +400,25 @@ function InsightDetailContent({
             {article.title}
           </h1>
 
-          <p className="hero-enter-3 text-base sm:text-lg text-forge-secondary leading-relaxed max-w-2xl mb-8">
+          <p className="hero-enter-3 text-base sm:text-lg text-forge-secondary leading-relaxed max-w-2xl mb-5">
             {article.excerpt}
           </p>
 
-          <div className="flex flex-wrap items-center gap-5 pt-6 border-t border-forge-border">
+          <div className="hero-enter-3 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs sm:text-sm text-forge-muted">
             <Link
               to={`/insights/authors?author=${encodeURIComponent(article.authorId || 'ayobami-egbewole')}`}
-              className="flex items-center gap-3 group"
+              className="font-medium text-forge-ink hover:text-forge-blue transition-colors"
             >
-              <img
-                src={article.author.avatarSrc ?? FOUNDER.portraitSrc}
-                alt={article.author.name}
-                className="w-10 h-10 rounded-full object-cover object-top border border-forge-border shrink-0"
-              />
-              <div>
-                <div className="text-sm font-semibold text-forge-ink group-hover:text-forge-blue transition-colors">
-                  {article.author.name}
-                </div>
-                <div className="text-xs text-forge-muted">{article.author.role}</div>
-              </div>
+              {article.author.name}
             </Link>
-
-            <span className="w-px h-8 bg-forge-border hidden sm:block" aria-hidden="true" />
-
-            <div className="flex flex-col">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-forge-muted">
-                Published
-              </span>
-              <time dateTime={article.publishedAt} className="text-sm font-medium text-forge-ink">
-                {formatPublishedDate(article.publishedAt, 'long')}
-              </time>
-            </div>
-
-            <span className="w-px h-8 bg-forge-border hidden sm:block" aria-hidden="true" />
-
-            <div className="flex flex-col">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-forge-muted">
-                Reading Time
-              </span>
-              <span className="text-sm font-medium text-forge-ink tabular-nums">
-                {formatReadingTimeLabel(article.readingTime, article.readTime)}
-              </span>
-            </div>
-
-            {isFirebaseConfigured && !isDraftOrUnpublished && (
-              <div className="w-full sm:w-auto sm:ml-auto flex flex-wrap items-center gap-2.5 pt-2 sm:pt-0">
-                <InsightLikeButton
-                  likesCount={likesCount}
-                  hasLiked={hasLiked}
-                  loading={engagementLoading}
-                  pending={likePending}
-                  onToggle={handleToggleLike}
-                  variant="compact"
-                />
-                <a
-                  href="#discussion"
-                  className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl border border-forge-border bg-forge-canvas text-xs sm:text-sm font-semibold text-forge-ink hover:border-forge-ink/35 hover:text-forge-blue transition-colors whitespace-nowrap shrink-0 min-h-[44px]"
-                >
-                  <CommentBubbleIcon className="w-3.5 h-3.5" />
-                  <span className="tabular-nums">{engagementLoading ? '—' : comments.length}</span>
-                  <span>{comments.length === 1 ? 'Comment' : 'Comments'}</span>
-                </a>
-              </div>
-            )}
+            <span aria-hidden="true">·</span>
+            <time dateTime={article.publishedAt}>
+              {formatPublishedDate(article.publishedAt, 'long')}
+            </time>
+            <span aria-hidden="true">·</span>
+            <span className="tabular-nums">
+              {formatReadingTimeLabel(article.readingTime, article.readTime)}
+            </span>
           </div>
         </div>
 
