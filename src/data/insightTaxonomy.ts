@@ -123,9 +123,9 @@ export const INSIGHT_PRODUCTS: InsightProductDefinition[] = [
   {
     slug: 'fortex-partners',
     name: 'Fortex Partners',
-    url: 'https://fortexforge.com/contact',
-    description: 'Advisory, strategic collaborations, and retained creative leadership for growing ventures.',
-    ctaLabel: 'Partner With Fortex',
+    url: 'https://partners.fortexforge.com',
+    description: 'An independent sales partnership programme by Fortex Forge. Introduce businesses to digital solutions and earn commissions on eligible projects.',
+    ctaLabel: 'Become a Fortex Partner',
   },
   {
     slug: 'wagora',

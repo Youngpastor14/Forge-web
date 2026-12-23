@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import type { Insight } from '@/types/content'
 import { canonicalInsights } from '@/data/insights'
+import { insightDraftPreviews } from '@/data/insightDrafts'
 import { FOUNDER } from '@/data/brand'
 import { INSIGHT_PRODUCT_MAP } from '@/data/insightTaxonomy'
 import { isFirebaseConfigured } from '@/lib/firebase'
@@ -47,10 +48,12 @@ export default function InsightDetailPage() {
   const { user, authReady } = useInsightAuth()
   const isPreview = searchParams.get('preview') === '1'
 
-  const localFallback = useMemo(
-    () => (slug ? canonicalInsights.find((i) => i.id === slug) ?? null : null),
-    [slug]
-  )
+  const localFallback = useMemo(() => {
+    if (!slug) return null
+    const published = canonicalInsights.find((i) => i.id === slug) ?? null
+    if (published) return published
+    return isPreview ? insightDraftPreviews[slug] ?? null : null
+  }, [slug, isPreview])
 
   const [article, setArticle] = useState<Insight | null>(localFallback)
   const [allArticles, setAllArticles] = useState<Insight[]>(canonicalInsights)
@@ -64,7 +67,8 @@ export default function InsightDetailPage() {
       setLoading(false)
       return
     }
-    if (isPreview && !authReady) return
+    const localDraft = isPreview ? insightDraftPreviews[slug] ?? null : null
+    if (isPreview && !localDraft && !authReady) return
 
     let active = true
     if (!localFallback && isFirebaseConfigured) setLoading(true)
@@ -75,7 +79,7 @@ export default function InsightDetailPage() {
     ])
       .then(([found, publishedList]) => {
         if (!active) return
-        setArticle(found)
+        setArticle(found ?? localDraft)
         if (publishedList.length > 0) setAllArticles(publishedList)
       })
       .catch(() => {
@@ -336,6 +340,8 @@ function InsightDetailContent({
         canonicalPath={`/insights/${article.id}`}
         ogImage={article.seo?.ogImage || article.coverImage}
         ogType="article"
+        publishedTime={article.publishedAt}
+        modifiedTime={article.updatedAt || article.publishedAt}
         noindex={Boolean(isDraftOrUnpublished)}
         jsonLd={isDraftOrUnpublished ? null : articleJsonLd}
       />

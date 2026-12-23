@@ -6,6 +6,8 @@ export interface InsightSeoProps {
   canonicalPath?: string
   ogImage?: string
   ogType?: 'website' | 'article'
+  publishedTime?: string
+  modifiedTime?: string
   noindex?: boolean
   jsonLd?: Record<string, unknown> | null
 }
@@ -54,6 +56,8 @@ export default function InsightSeo({
   canonicalPath,
   ogImage,
   ogType = 'website',
+  publishedTime,
+  modifiedTime,
   noindex = false,
   jsonLd = null,
 }: InsightSeoProps) {
@@ -76,6 +80,12 @@ export default function InsightSeo({
     setMetaTag('property', 'og:title', title)
     setMetaTag('property', 'og:description', description)
     setMetaTag('property', 'og:image', resolvedOgImage)
+    if (ogType === 'article' && publishedTime) {
+      setMetaTag('property', 'article:published_time', publishedTime)
+    }
+    if (ogType === 'article' && modifiedTime) {
+      setMetaTag('property', 'article:modified_time', modifiedTime)
+    }
 
     setMetaTag('name', 'twitter:card', 'summary_large_image')
     setMetaTag('name', 'twitter:title', title)
@@ -105,7 +115,7 @@ export default function InsightSeo({
         setMetaTag('name', 'robots', 'index, follow')
       }
     }
-  }, [title, description, canonicalPath, ogImage, ogType, noindex, jsonLd])
+  }, [title, description, canonicalPath, ogImage, ogType, publishedTime, modifiedTime, noindex, jsonLd])
 
   return null
 }

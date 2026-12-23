@@ -400,6 +400,19 @@
     margin-top: -1.25rem;
     margin-bottom: 2rem;
   }
+  & .editorial-media-grid img {
+    margin: 0;
+  }
+  & .editorial-media-grid figcaption {
+    margin-top: 0.5rem;
+    margin-bottom: 0;
+    font-size: 0.75rem;
+    text-align: left;
+    line-height: 1.45;
+  }
+  & .editorial-cta-card a {
+    text-decoration: none;
+  }
 
   /* Code */
   & code {
