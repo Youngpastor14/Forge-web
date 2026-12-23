@@ -47,6 +47,7 @@ export default function InsightDetailPage() {
   const [searchParams] = useSearchParams()
   const { user, authReady } = useInsightAuth()
   const isPreview = searchParams.get('preview') === '1'
+  const preferLocalDraft = isPreview && searchParams.get('draft') === 'latest'
 
   const localFallback = useMemo(() => {
     if (!slug) return null
@@ -74,7 +75,9 @@ export default function InsightDetailPage() {
     if (!localFallback && isFirebaseConfigured) setLoading(true)
 
     Promise.all([
-      loadArticleBySlug(slug, isPreview && Boolean(user)),
+      preferLocalDraft && localDraft
+        ? Promise.resolve(localDraft)
+        : loadArticleBySlug(slug, isPreview && Boolean(user)),
       loadPublishedArticles(),
     ])
       .then(([found, publishedList]) => {
@@ -93,7 +96,7 @@ export default function InsightDetailPage() {
     return () => {
       active = false
     }
-  }, [slug, localFallback, isPreview, user, authReady])
+  }, [slug, localFallback, isPreview, preferLocalDraft, user, authReady])
 
   if (loading) {
     return (

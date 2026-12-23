@@ -183,20 +183,24 @@ export const insightDraftPreviews: Record<string, Insight> = {
 
 <h2>Inside the Fortex Partners Portal.</h2>
 
-<p>Below is a preview of the live Fortex Partners experience at <a href="https://partners.fortexforge.com" target="_blank" rel="noopener noreferrer">partners.fortexforge.com</a>, including the portal&apos;s sample client protection view and plain-English commission breakdown.</p>
+<p>Here&apos;s a real look inside the Fortex Partners Portal at <a href="https://partners.fortexforge.com" target="_blank" rel="noopener noreferrer">partners.fortexforge.com</a>—where approved partners add leads with 30-day protection, track commissions, and manage payout details.</p>
 
-<div class="editorial-media-grid my-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
-  <figure class="rounded-xl border border-forge-border bg-forge-surface p-2.5">
-    <img src="/assets/aistudio/Screenshot_20261223-101216_ded8c163.jpg" alt="Fortex Partners mobile website hero showing the programme headline and Apply to Join button" loading="lazy" class="w-full aspect-[9/16] object-cover object-top rounded-lg border border-forge-border" />
-    <figcaption>Fortex Partners homepage on mobile</figcaption>
+<div class="editorial-media-grid my-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+  <figure class="rounded-2xl border border-forge-border bg-forge-surface p-2.5">
+    <img src="/assets/aistudio/Screenshot_20261223-113241_2_d09b19fb.jpg" alt="Fortex Partners Portal Home dashboard showing potential clients counter, paying clients, and quick Add Client action" loading="lazy" class="w-full h-auto rounded-xl border border-forge-border" />
+    <figcaption>Portal Home — track potential clients, paying clients, and commissions at a glance</figcaption>
   </figure>
-  <figure class="rounded-xl border border-forge-border bg-forge-surface p-2.5">
-    <img src="/assets/aistudio/Screenshot_20261223-101249_5d097721.jpg" alt="Sample view inside the Fortex Partners Portal showing 28 days protected, private duplicate check, and commission tracking" loading="lazy" class="w-full aspect-[9/16] object-cover object-top rounded-lg border border-forge-border" />
-    <figcaption>Inside the Portal — sample protected lead view</figcaption>
+  <figure class="rounded-2xl border border-forge-border bg-forge-surface p-2.5">
+    <img src="/assets/aistudio/Screenshot_20261223-113408_2_fdab302e.jpg" alt="Add a Potential Client screen inside the Fortex Partners Portal with automatic duplicate phone and website checking and 30-day protection" loading="lazy" class="w-full h-auto rounded-xl border border-forge-border" />
+    <figcaption>Add Client — lock leads for 30 days with automatic duplicate checks</figcaption>
   </figure>
-  <figure class="rounded-xl border border-forge-border bg-forge-surface p-2.5">
-    <img src="/assets/aistudio/Screenshot_20261223-101352_2ee081d4.jpg" alt="Fortex Partners commission breakdown showing 10% and 15% tiers and plain-English calculation terms" loading="lazy" class="w-full aspect-[9/16] object-cover object-top rounded-lg border border-forge-border" />
-    <figcaption>Commission levels &amp; plain-English calculation</figcaption>
+  <figure class="rounded-2xl border border-forge-border bg-forge-surface p-2.5">
+    <img src="/assets/aistudio/Screenshot_20261223-113420_2_58aaffdb.jpg" alt="My Commissions screen inside the Fortex Partners Portal showing cleared payment tracking and 5 business day payout guidance" loading="lazy" class="w-full h-auto rounded-xl border border-forge-border" />
+    <figcaption>My Commissions — clear status tracking as client payments arrive</figcaption>
+  </figure>
+  <figure class="rounded-2xl border border-forge-border bg-forge-surface p-2.5">
+    <img src="/assets/aistudio/Screenshot_20261223-113303_2_e2db7ad4.jpg" alt="Account and Payouts settings screen inside the Fortex Partners Portal showing USD and local currency bank account options" loading="lazy" class="w-full h-auto rounded-xl border border-forge-border" />
+    <figcaption>Account &amp; Payouts — manage USD or local currency (NGN) bank details</figcaption>
   </figure>
 </div>
 
