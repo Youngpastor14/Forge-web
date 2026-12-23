@@ -1,9 +1,10 @@
 import { FOUNDER } from '@/data/brand'
 import type { Insight } from '@/types/content'
-import partnersCover from '@/assets/images/partners_article_cover_1798017408861.jpg'
-import partnersOpportunity from '@/assets/images/partners_opportunity_visual_1798017409715.jpg'
-import partnersProcess from '@/assets/images/partners_referral_process_1798017410589.jpg'
-import partnersCommission from '@/assets/images/partners_commission_graphic_1798017410187.jpg'
+
+const PARTNERS_COVER = '/assets/insights/introducing-fortex-partners/cover.jpg'
+const PARTNERS_OPPORTUNITY = '/assets/insights/introducing-fortex-partners/opportunity.jpg'
+const PARTNERS_PROCESS = '/assets/insights/introducing-fortex-partners/referral-process.jpg'
+const PARTNERS_COMMISSION = '/assets/insights/introducing-fortex-partners/commission-tiers.jpg'
 
 /**
  * Unpublished editorial draft previews.
@@ -31,7 +32,7 @@ export const insightDraftPreviews: Record<string, Insight> = {
     updatedAt: '2026-12-23T09:00:00.000Z',
     readTime: '6 min read',
     readingTime: 6,
-    coverImage: partnersCover,
+    coverImage: PARTNERS_COVER,
     coverAlt:
       'Two professionals having a thoughtful conversation across a sunlit wooden table in a modern studio',
     tags: [
@@ -52,7 +53,7 @@ export const insightDraftPreviews: Record<string, Insight> = {
       title: 'Fortex Partners: Earn Through Business Referrals.',
       description:
         'Discover Fortex Partners, an independent sales partnership programme by Fortex Forge. Introduce businesses to digital solutions and earn commissions on eligible projects.',
-      ogImage: partnersCover,
+      ogImage: PARTNERS_COVER,
     },
     href: '/insights/introducing-fortex-partners',
     content: `
@@ -85,7 +86,7 @@ export const insightDraftPreviews: Record<string, Insight> = {
 <p>We believe there&apos;s an opportunity to change that.</p>
 
 <figure>
-  <img src="${partnersOpportunity}" alt="Minimalist visual showing a central connector linking businesses to digital solutions and modern offices" loading="lazy" />
+  <img src="${PARTNERS_OPPORTUNITY}" alt="Minimalist visual showing a central connector linking businesses to digital solutions and modern offices" loading="lazy" />
   <figcaption>One trusted introduction can connect a business directly to the digital solutions it needs.</figcaption>
 </figure>
 
@@ -108,7 +109,7 @@ export const insightDraftPreviews: Record<string, Insight> = {
 <p>We&apos;ve kept the process straightforward.</p>
 
 <figure>
-  <img src="${partnersProcess}" alt="Four-stage Fortex Partners referral process: 01 Spot, 02 Lock, 03 Introduce, 04 Earn" loading="lazy" />
+  <img src="${PARTNERS_PROCESS}" alt="Four-stage Fortex Partners referral process: 01 Spot, 02 Lock, 03 Introduce, 04 Earn" loading="lazy" />
   <figcaption>The referral workflow at a glance: spot an opportunity, lock the lead in the portal, make the introduction, and earn on eligible projects.</figcaption>
 </figure>
 
@@ -136,7 +137,7 @@ export const insightDraftPreviews: Record<string, Insight> = {
 <p>Fortex Partners offers commissions ranging from <strong>5% to 15%</strong> on eligible projects, depending on the applicable commission arrangement.</p>
 
 <figure>
-  <img src="${partnersCommission}" alt="Commission tier graphic showing 5% for introductions, 10% for helping with calls, and 15% for helping close eligible projects" loading="lazy" />
+  <img src="${PARTNERS_COMMISSION}" alt="Commission tier graphic showing 5% for introductions, 10% for helping with calls, and 15% for helping close eligible projects" loading="lazy" />
   <figcaption>Commission tiers reflect your level of involvement on eligible projects, from introduction (5%) to calls and follow-ups (10%) to helping close (15%).</figcaption>
 </figure>
 
@@ -157,19 +158,19 @@ export const insightDraftPreviews: Record<string, Insight> = {
 
 <div class="editorial-media-grid my-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
   <figure class="rounded-xl border border-forge-border bg-forge-surface p-2.5">
-    <img src="/assets/services/card-strategy.webp" alt="Fortex Forge brand strategy and positioning service" loading="lazy" class="w-full aspect-[4/3] object-cover rounded-lg border border-forge-border" />
+    <img src="/assets/insights/introducing-fortex-partners/service-strategy.webp" alt="Fortex Forge brand strategy and positioning service" loading="lazy" class="w-full aspect-[4/3] object-cover rounded-lg border border-forge-border" />
     <figcaption>Brand Strategy &amp; Positioning</figcaption>
   </figure>
   <figure class="rounded-xl border border-forge-border bg-forge-surface p-2.5">
-    <img src="/assets/services/card-identity.webp" alt="Fortex Forge brand identity design service" loading="lazy" class="w-full aspect-[4/3] object-cover rounded-lg border border-forge-border" />
+    <img src="/assets/insights/introducing-fortex-partners/service-identity.jpg" alt="Fortex Forge brand identity design service" loading="lazy" class="w-full aspect-[4/3] object-cover rounded-lg border border-forge-border" />
     <figcaption>Brand Identity Design</figcaption>
   </figure>
   <figure class="rounded-xl border border-forge-border bg-forge-surface p-2.5">
-    <img src="/assets/services/card-web.webp" alt="Fortex Forge website design and development service" loading="lazy" class="w-full aspect-[4/3] object-cover rounded-lg border border-forge-border" />
+    <img src="/assets/insights/introducing-fortex-partners/service-web.jpg" alt="Fortex Forge website design and development service" loading="lazy" class="w-full aspect-[4/3] object-cover rounded-lg border border-forge-border" />
     <figcaption>Website Design &amp; Development</figcaption>
   </figure>
   <figure class="rounded-xl border border-forge-border bg-forge-surface p-2.5">
-    <img src="/assets/services/card-complete.webp" alt="Fortex Forge complete brand and web system service" loading="lazy" class="w-full aspect-[4/3] object-cover rounded-lg border border-forge-border" />
+    <img src="/assets/insights/introducing-fortex-partners/service-complete.jpg" alt="Fortex Forge complete brand and web system service" loading="lazy" class="w-full aspect-[4/3] object-cover rounded-lg border border-forge-border" />
     <figcaption>Complete Brand &amp; Digital Systems</figcaption>
   </figure>
 </div>

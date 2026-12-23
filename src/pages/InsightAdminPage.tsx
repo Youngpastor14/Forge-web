@@ -4,6 +4,7 @@ import {
   DEFAULT_AUTHORS,
   FOUNDER_AUTHOR_ID,
 } from '@/data/insightTaxonomy'
+import { insightDraftPreviews } from '@/data/insightDrafts'
 import { isFirebaseConfigured } from '@/lib/firebase'
 import { useInsightAuth } from '@/lib/insightAuth'
 import {
@@ -214,7 +215,11 @@ export default function InsightAdminPage() {
         loadAllAdminArticles({ isEditorOrFounder, uid: user.uid }),
         loadAuthors(true),
       ])
-      setArticles(articleList)
+      const existingIds = new Set(articleList.map((a) => a.id))
+      const pendingDrafts = isEditorOrFounder
+        ? Object.values(insightDraftPreviews).filter((d) => !existingIds.has(d.id))
+        : []
+      setArticles([...pendingDrafts, ...articleList])
       setAuthors(authorList)
       if (isFounder) {
         const subs = await loadDispatchSubscribers()
