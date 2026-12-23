@@ -18,9 +18,7 @@ export default function GlobalHeader() {
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const location = useLocation()
-  const isInsightRoute =
-    location.pathname.startsWith('/insights') &&
-    !location.pathname.startsWith('/insights/admin')
+  const isInsightRoute = location.pathname.startsWith('/insights')
 
   // Close mobile menu on route change
   useEffect(() => {

@@ -305,7 +305,7 @@ service cloud.firestore {
     // ─── Authors (Public Profile Read, Founder-Only Role/Profile Writes) ────
     match /authors/{authorId} {
       allow get: if isValidId(authorId);
-      allow list: if resource.data.role in ['founder', 'editor', 'contributor'];
+      allow list: if true;
       allow create: if isFounder() && isValidId(authorId) && isValidAuthor(incoming());
       allow update: if isFounder() && isValidId(authorId) && isValidAuthor(incoming())
         && incoming().diff(existing()).affectedKeys().hasOnly([
@@ -337,7 +337,7 @@ service cloud.firestore {
     // ─── Forge Dispatch Subscriptions (PII Isolated: Founder Read Only) ─────
     match /subscriptions/{subscriptionId} {
       allow get: if isValidId(subscriptionId) && isFounder();
-      allow list: if isFounder() && resource.data.email is string;
+      allow list: if isFounder();
       allow create: if isValidId(subscriptionId) && isValidSubscription(incoming());
       allow update: if false;
       allow delete: if isValidId(subscriptionId) && isFounder();

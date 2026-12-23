@@ -211,25 +211,42 @@ export default function InsightAdminPage() {
     if (!user) return
     setLoadingData(true)
     try {
-      const [articleList, authorList] = await Promise.all([
+      const [articleRes, authorRes, subsRes] = await Promise.allSettled([
         loadAllAdminArticles({ isEditorOrFounder, uid: user.uid }),
         loadAuthors(true),
+        isFounder ? loadDispatchSubscribers() : Promise.resolve<DispatchSubscriber[]>([]),
       ])
-      const existingIds = new Set(articleList.map((a) => a.id))
-      const pendingDrafts = isEditorOrFounder
-        ? Object.values(insightDraftPreviews).filter((d) => !existingIds.has(d.id))
-        : []
-      setArticles([...pendingDrafts, ...articleList])
-      setAuthors(authorList)
-      if (isFounder) {
-        const subs = await loadDispatchSubscribers()
-        setSubscribers(subs)
+
+      if (articleRes.status === 'fulfilled') {
+        const existingIds = new Set(articleRes.value.map((a) => a.id))
+        const pendingDrafts = isEditorOrFounder
+          ? Object.values(insightDraftPreviews).filter((d) => !existingIds.has(d.id))
+          : []
+        setArticles([...pendingDrafts, ...articleRes.value])
+      } else {
+        // Keep local draft previews visible even if remote fetch fails
+        if (isEditorOrFounder) {
+          setArticles(Object.values(insightDraftPreviews))
+        }
+        const reason =
+          articleRes.reason instanceof Error ? articleRes.reason.message : ''
+        setNotice({
+          tone: 'error',
+          text: !user.emailVerified
+            ? 'Please verify your email address (and refresh this page) to load saved articles.'
+            : reason.toLowerCase().includes('permission')
+              ? 'Firestore denied access to articles. Check that your account is verified and database rules are up to date.'
+              : 'We couldn’t load your saved articles right now. Please try refreshing.',
+        })
       }
-    } catch {
-      setNotice({
-        tone: 'error',
-        text: 'We couldn’t load your articles right now. Please confirm your email is verified and try again.',
-      })
+
+      if (authorRes.status === 'fulfilled') {
+        setAuthors(authorRes.value)
+      }
+
+      if (isFounder && subsRes.status === 'fulfilled') {
+        setSubscribers(subsRes.value)
+      }
     } finally {
       setLoadingData(false)
     }
@@ -1110,26 +1127,34 @@ export default function InsightAdminPage() {
                   )}
                 </div>
 
-                {/* Borderless Big Headline */}
+                {/* Borderless Big Auto-Wrapping Headline */}
                 <div>
                   <label htmlFor="studio-title" className="sr-only">
                     Headline
                   </label>
-                  <input
+                  <textarea
                     id="studio-title"
-                    type="text"
+                    rows={2}
                     value={form.title}
                     onChange={(e) => {
                       const title = e.target.value
                       if (titleError && title.trim().length >= 3) setTitleError(null)
+                      e.target.style.height = 'auto'
+                      e.target.style.height = `${e.target.scrollHeight}px`
                       updateForm((prev) => ({
                         ...prev,
                         title,
                         slug: prev.isLockedSlug ? prev.slug : slugify(title),
                       }))
                     }}
+                    ref={(el) => {
+                      if (el) {
+                        el.style.height = 'auto'
+                        el.style.height = `${el.scrollHeight}px`
+                      }
+                    }}
                     placeholder="Article headline…"
-                    className="w-full border-0 bg-transparent px-0 py-1 font-display text-3xl sm:text-4xl lg:text-[2.6rem] font-bold text-forge-ink placeholder:text-forge-muted/60 tracking-[-0.025em] leading-[1.12] focus:ring-0 focus:outline-none"
+                    className="w-full border-0 bg-transparent px-0 py-1 resize-none overflow-hidden font-display text-3xl sm:text-4xl lg:text-[2.6rem] font-bold text-forge-ink placeholder:text-forge-muted/60 tracking-[-0.025em] leading-[1.12] focus:ring-0 focus:outline-none"
                   />
                   {titleError && (
                     <p role="alert" className="text-xs text-red-600 mt-1">

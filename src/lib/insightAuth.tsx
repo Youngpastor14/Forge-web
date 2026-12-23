@@ -112,7 +112,17 @@ export function InsightAuthProvider({ children }: { children: ReactNode }) {
       return
     }
     const unsub = onAuthStateChanged(auth, async (nextUser) => {
-      setUser(nextUser)
+      if (nextUser && !nextUser.emailVerified) {
+        try {
+          await nextUser.reload()
+          if (nextUser.emailVerified) {
+            await nextUser.getIdToken(true)
+          }
+        } catch {
+          // Ignore transient network errors when checking verification status
+        }
+      }
+      setUser(nextUser ? auth?.currentUser ?? nextUser : null)
       await fetchAuthorProfile(nextUser)
       setAuthReady(true)
     })
@@ -123,7 +133,15 @@ export function InsightAuthProvider({ children }: { children: ReactNode }) {
     if (!auth) {
       throw new Error('Firebase Auth is not configured in this environment.')
     }
-    await signInWithEmailAndPassword(auth, email.trim(), password)
+    const cred = await signInWithEmailAndPassword(auth, email.trim(), password)
+    if (cred.user && !cred.user.emailVerified) {
+      try {
+        await cred.user.reload()
+        await cred.user.getIdToken(true)
+      } catch {
+        // Proceed with normal session if refresh fails
+      }
+    }
   }, [])
 
   const resetPassword = useCallback(async (email: string) => {

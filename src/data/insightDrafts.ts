@@ -3,6 +3,7 @@ import type { Insight } from '@/types/content'
 
 const PARTNERS_COVER = '/assets/insights/introducing-fortex-partners/cover.jpg'
 const PARTNERS_OPPORTUNITY = '/assets/insights/introducing-fortex-partners/opportunity.jpg'
+const PARTNERS_LOGO_BANNER = '/assets/insights/introducing-fortex-partners/fortex-partners-logo.jpg'
 const PARTNERS_PROCESS = '/assets/insights/introducing-fortex-partners/referral-process.jpg'
 const PARTNERS_COMMISSION = '/assets/insights/introducing-fortex-partners/commission-tiers.jpg'
 
@@ -91,6 +92,11 @@ export const insightDraftPreviews: Record<string, Insight> = {
 </figure>
 
 <h2>Meet Fortex Partners.</h2>
+
+<figure>
+  <img src="${PARTNERS_LOGO_BANNER}" alt="Fortex Partners logo displayed on a deep navy to electric blue gradient" loading="lazy" />
+  <figcaption>Fortex Partners — an independent sales partnership programme by Fortex Forge.</figcaption>
+</figure>
 
 <p>Fortex Partners gives people an opportunity to earn commissions by connecting potential clients with Fortex Forge.</p>
 

@@ -198,8 +198,8 @@ export default function EditorialRichEditor({
 
   return (
     <div className="space-y-3">
-      {/* Formatting Toolbar */}
-      <div className="sticky top-0 z-20 -mx-1 px-2 py-1.5 rounded-xl border border-forge-border bg-forge-canvas/95 backdrop-blur-sm flex items-center justify-between gap-2 overflow-x-auto no-scrollbar shadow-subtle">
+      {/* Formatting Toolbar — pinned directly below the 56px Writing Studio header */}
+      <div className="sticky top-[56px] z-20 -mx-2 sm:-mx-3 px-2.5 sm:px-3 py-2 rounded-xl border border-forge-border bg-forge-canvas/95 backdrop-blur-md flex items-center justify-between gap-2 overflow-x-auto no-scrollbar shadow-elevated">
         {!showHtml && editor ? (
           <div className="flex items-center gap-0.5 shrink-0">
             <ToolbarButton
